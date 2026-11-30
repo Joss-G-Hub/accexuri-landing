@@ -47,17 +47,17 @@ export const LINES = {
 };
 
 // Vitrina giratoria de la escena Productos: repuestos de Xuri Premium y Xuri Racing.
-// card: true → foto con fondo blanco, se muestra en una tarjeta.
+// Todas recortadas sin fondo (las de fondo blanco se recortaron al optimizarlas).
 export const PRODUCTS = {
   items: [
     { photo: photo('discoDorado'), title: 'Disco de freno', line: 'Xuri Premium' },
-    { photo: photo('carburador'), title: 'Carburador PWK 28', line: 'Xuri Racing', card: true },
+    { photo: photo('carburador'), title: 'Carburador PWK 28', line: 'Xuri Racing' },
     { photo: photo('cabezote'), title: 'Cabezote CG', line: 'Xuri Premium' },
-    { photo: photo('kitManija'), title: 'Kit manija CG250', line: 'Xuri Racing', card: true },
+    { photo: photo('kitManija'), title: 'Kit manija CG250', line: 'Xuri Racing' },
     { photo: photo('bobinaCampo'), title: 'Bobina de campo', line: 'Xuri Premium' },
-    { photo: photo('cdi'), title: 'CDI Performance', line: 'Xuri Racing', card: true },
+    { photo: photo('cdi'), title: 'CDI Performance', line: 'Xuri Racing' },
     { photo: photo('barraLeva'), title: 'Barra de levas', line: 'Xuri Premium' },
-    { photo: photo('amortiguador'), title: 'Amortiguador', line: 'Xuri Racing', card: true },
+    { photo: photo('amortiguador'), title: 'Amortiguador', line: 'Xuri Racing' },
     { photo: photo('discoNegro'), title: 'Disco ondulado', line: 'Xuri Premium' },
   ],
 };
@@ -126,20 +126,15 @@ export const HOME = {
   street: {
     id: 'inicio', label: 'La calle',
     title: ['El estilo', 'no debe ser', 'un privilegio.'],
-    text: 'Accesorios para motos que combinan estética, funcionalidad y precio justo. Para quienes viven la moto todos los días.',
+    text: 'Accesorios para motos que combinan estética, funcionalidad y precio justo.',
     primary: { label: 'Ver productos', to: 'productos' },
     secondary: { label: 'Dónde comprar', to: 'contacto' },
     image: photo('calleNoche'),
-    // cascos que aparecen iluminados por el faro en la portada
-    helmets: [
-      { photo: photo('cascoGris'), alt: 'Casco gris con visor dorado' },
-      { photo: photo('cascoMetal'), alt: 'Casco negro con textura metálica' },
-      { photo: photo('cascoNegro'), alt: 'Casco negro visto desde atrás' },
-    ],
   },
   about: {
     id: 'nosotros', label: 'Nosotros', fx: 'drop', sky: '#153C4A',
-    title: 'Tu moto dice quién eres. No cuánto pagaste por ella.',
+    // la línea del medio lleva el marcador neón
+    title: ['Hecho para', 'la calle.', 'Pensado para ti.'],
     pillars: ['Estética', 'Funcionalidad', 'Precio justo'],
     // fotos dentro de espejos retrovisores (la primera es la grande)
     mirrors: [
@@ -151,9 +146,6 @@ export const HOME = {
   levels: {
     id: 'lineas', label: 'Líneas', fx: 'tricolor', sky: '#55585A',
     title: 'Una marca, tres niveles.',
-    hint: 'Arrastra para girar',
-    // color del puño en 3D (RGB de 0 a 1) — tomados de la paleta del manual
-    colors: { estandar: [0.867, 0.871, 0], pro: [0.918, 0.576, 0.204], xtreme: [0.455, 0.808, 0.792] },
   },
   products: {
     id: 'productos', label: 'Productos', fx: 'boxes', sky: '#DDDE00',
@@ -163,9 +155,9 @@ export const HOME = {
   film: {
     title: 'Hecho para rodar.',
     items: [
-      { photo: photo('cascos'), title: 'Protección', cutout: true },
+      { photo: photo('cascos'), title: 'Protección', cutout: true, zoom: 1.45 },
       { photo: photo('taller'), title: 'Taller' },
-      { photo: photo('escape'), title: 'Escape', light: true },
+      { photo: photo('escape'), title: 'Escape', cutout: true, zoom: 1.05 },
       { photo: photo('repuestos'), title: 'Detalles' },
       { photo: photo('cajaCambios'), title: 'Transmisión' },
     ],
@@ -180,6 +172,9 @@ export const HOME = {
       { src: 'img/uniforme-vestido.webp', name: 'Uniforme deportivo' },
       { src: 'img/tomatodo.webp', name: 'Tomatodo' },
       { src: 'img/uniforme-polo.webp', name: 'Polo oficial' },
+      { src: 'img/gorras.webp', name: 'Gorras' },
+      { src: 'img/cubre-palanca.webp', name: 'Cubre palanca' },
+      { src: 'img/funda-ziploc.webp', name: 'Funda protectora' },
     ],
   },
   community: {

@@ -7,9 +7,6 @@
 
 export const PHOTOS = {
   calleNoche: 'https://xurisa.com/wp-content/uploads/2025/07/WEBWEBWEB-1.png',
-  cascoMetal: 'https://xurisa.com/wp-content/uploads/2025/06/CASCO-NEGRO-TEXTURA-METAL-2-1.png',
-  cascoGris: 'https://xurisa.com/wp-content/uploads/2025/06/CASCO-GRIS-2-1.png',
-  cascoNegro: 'https://xurisa.com/wp-content/uploads/2025/06/CASCO-NEGRO-2-e1750180655636-1536x1536.png',
   cascos: 'https://xurisa.com/wp-content/uploads/2025/06/COMPOSICION-CASCOS-HORUX-2048x1041.png',
   intercom: 'https://xurisa.com/wp-content/uploads/2025/09/INTERCOMUNICADOR-2-scaled.png',
   cascoVision: 'https://xurisa.com/wp-content/uploads/2025/06/CASCO-VISION-ROJO-650x650.png',

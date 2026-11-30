@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { HOME, LINES, CONTACT, WHATSAPP, ABOUT, COMPARE, PRODUCTS } from '../../data/content.js';
 import { to } from '../../lib/router.js';
 import ContactForm from './ContactForm.jsx';
+import { startDisc } from './disc3d.js';
 import Photo from './Photo.jsx';
+import { MarkerTitle, ChromaTitle, WeldTitle, StickerTitle, SlideTitle } from './titles.jsx';
 import HeadlightIntro, { introPending } from './HeadlightIntro.jsx';
 import { startCityLights } from './cityLights.js';
-import { startHandlebar } from './handlebar3d.js';
 import './home.css';
 
 /*
@@ -60,6 +61,12 @@ function useRide(tachRef, readRef) {
       let i = 0;
       while (i < secs.length - 1 && secs[i + 1].getBoundingClientRect().top <= LINE) i += 1;
       if (i !== last) { last = i; setActive(i); }
+      // entrada de cada escena (--e de 0 a 1) para la transición diagonal
+      const vh = window.innerHeight;
+      secs.forEach((el) => {
+        const top = el.getBoundingClientRect().top;
+        el.style.setProperty('--e', Math.min(1, Math.max(0, (vh - top) / (vh * 0.75))).toFixed(3));
+      });
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const t = max > 0 ? Math.min(1, window.scrollY / max) : 0;
       tachRef.current?.style.setProperty('--t', t.toFixed(4));
@@ -183,35 +190,33 @@ function Gate({ c, n }) {
   );
 }
 
-/* La calle: después de la intro del faro, las luces de la ciudad forman la X de Accexuri
-   y aparecen los cascos flotando. La portada queda fija un momento: al bajar, el titular se
-   abre hacia los lados, la X se desarma y los cascos salen volando. */
-function Street({ lit }) {
+/* La calle: escena de película. La foto de noche en gris y, encima, una X gigante que funciona
+   como ventana: dentro de la X la misma escena se ve a todo color. Al terminar la intro del faro
+   la X se abre; al bajar crece hasta llenar la pantalla (entras a la foto) y el titular se abre. */
+const X_MASK = () => `url(${new URL('marca/isotipo-x.svg', document.baseURI).href})`;
+const TRAILS = [
+  { l: 58, t: 86, w: 42, c: '#DDDE00', s: 3.2, d: 0 },
+  { l: 70, t: 96, w: 32, c: '#74CECA', s: 4.1, d: 1.2 },
+  { l: 44, t: 99, w: 26, c: '#FFFFFF', s: 3.6, d: 2.1 },
+  { l: 82, t: 70, w: 22, c: '#DDDE00', s: 4.6, d: 0.7 },
+];
+function Street() {
   const d = HOME.street;
-  const sec = useRef(null);
-  const cv = useRef(null);
-  useEffect(() => (!lit ? undefined : startCityLights(cv.current, {
-    src: 'marca/isotipo-x.svg',
-    reduce: reduceMotion(),
-    reflect: false, // una sola X (sin reflejo en el piso)
-    getScroll: () => {
-      if (!sec.current) return 0;
-      const r = sec.current.getBoundingClientRect();
-      const room = r.height - window.innerHeight;
-      return room > 0 ? -r.top / room : -r.top / r.height;
-    },
-  })), [lit]);
+  const [mask] = useState(X_MASK);
   return (
-    <section className="ch ch-street" ref={sec} data-pin data-chapter={d.label}>
+    <section className="ch ch-street" data-pin data-chapter={d.label}>
       <div className="ch-street__sticky">
-        <Photo p={d.image} className="ch-street__photo" loading="eager" />
-        <canvas className="ch-street__canvas" ref={cv} aria-hidden="true" />
-        <div className="hl" aria-hidden="true">
-          {d.helmets.map((h, i) => (
-            <span className={`hl__h hl__h--${i}`} key={h.alt}>
-              <Photo p={h.photo} alt="" loading="eager" />
-            </span>
+        <div className="xh" aria-hidden="true">
+          <Photo p={d.image} className="xh__bg" loading="eager" />
+          <span className="xh__glow" style={{ WebkitMaskImage: mask, maskImage: mask }} />
+          <div className="xh__win" style={{ WebkitMaskImage: mask, maskImage: mask }}>
+            <Photo p={d.image} className="xh__img" loading="eager" />
+            <span className="xh__tint" />
+          </div>
+          {TRAILS.map((t, i) => (
+            <i key={i} className="xh__trail" style={{ left: `${t.l}%`, top: `${t.t}%`, width: `${t.w}vw`, '--c': t.c, '--s': `${t.s}s`, '--dl': `${t.d}s` }} />
           ))}
+          <span className="xh__rec"><b /> Grabando · La calle</span>
         </div>
         <div className="ch-street__copy">
           <h1 className="ch-street__title">
@@ -283,7 +288,7 @@ function About() {
   return (
     <section className="ch ch-bike" data-progress data-chapter={d.label}>
       <div className="ch-bike__grid">
-        <h2 className="ch-bike__title words">{d.title}</h2>
+        <MarkerTitle lines={d.title} className="ch-bike__title" />
         <div className="ch-bike__mirrors">
           {d.mirrors.map((m, i) => <Mirror m={m} i={i} key={m.alt} />)}
         </div>
@@ -301,7 +306,9 @@ function About() {
   );
 }
 
-/* Líneas */
+/* Líneas: disco de freno en 3D (WebGL). Su centro toma el color de la línea elegida;
+   gira solo, se inclina arrastrando y avanza con el scroll. */
+const LINE_RGB = { estandar: [0.867, 0.871, 0], pro: [0.918, 0.576, 0.204], xtreme: [0.455, 0.808, 0.792] };
 function Levels() {
   const d = HOME.levels;
   const [line, setLine] = useState(0);
@@ -311,33 +318,27 @@ function Levels() {
   const [has3d, setHas3d] = useState(true);
   lineRef.current = line;
   useEffect(() => {
-    const keys = LINES.items.map((it) => it.key);
-    const stop = startHandlebar(cv.current, {
+    const keys = LINES.items.map((x) => x.key);
+    const stop = startDisc(cv.current, {
       reduce: reduceMotion(),
-      getColor: () => d.colors[keys[lineRef.current]],
+      getColor: () => LINE_RGB[keys[lineRef.current]],
       getProgress: () => { if (!sec.current) return 0; const r = sec.current.getBoundingClientRect(); const vh = window.innerHeight; return Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))); },
     });
     if (!stop) setHas3d(false);
     return () => stop && stop();
-  }, [d.colors]);
+  }, []);
   const it = LINES.items[line];
   return (
     <section className="ch ch-levels" ref={sec} data-line={it.key} data-chapter={d.label}>
       <div className="ch-levels__ghost" aria-hidden="true">{it.name}</div>
       <header className="ch-levels__head">
-        <h2 className="ch-h">{d.title}</h2>
+        <ChromaTitle text={d.title} className="ch-h" />
       </header>
       <div className="ch-levels__stage">
         {has3d
-          ? <canvas ref={cv} className="ch-levels__canvas" role="img" aria-label={`Manubrio con puños de la línea ${it.name}`} />
+          ? <canvas ref={cv} className="ch-levels__canvas" role="img" aria-label={`Disco de freno con el color de la línea ${it.name}`} />
           : <img className="ch-levels__fallback" src={LINES.image} alt="Las tres líneas de Accexuri" />}
-        {has3d && <span className="ch-levels__hint" aria-hidden="true">{d.hint}</span>}
-        <figure className="ch-levels__box" aria-hidden="true">
-          <img src={LINES.image} alt="" loading="lazy" />
-          <span className="ch-levels__spot" />
-          <span className="ch-levels__sweep" key={`s-${it.key}`} />
-          <figcaption>Empaque {it.name}</figcaption>
-        </figure>
+        {has3d && <span className="ch-levels__hint" aria-hidden="true">Arrastra para girar</span>}
         <ul className="ch-levels__facts" key={`f-${it.key}`}>
           {COMPARE.rows.filter((r) => r.type !== 'level').map((r, i) => (
             <li key={r.label} style={{ '--i': i }}><small>{r.label}</small><b>{r.values[line]}</b></li>
@@ -352,7 +353,6 @@ function Levels() {
             </button>
           ))}
         </div>
-        <p className="ch-levels__desc" role="tabpanel" key={it.key}><strong>{it.tag}.</strong> {it.text}</p>
         <dl className="ch-levels__meter">
           {COMPARE.rows.filter((r) => r.type === 'level').map((r) => (
             <div key={r.label}>
@@ -374,12 +374,12 @@ function ProductsScene() {
     <section className="ch ch-products" data-pin data-chapter={d.label}>
       <div className="ch-products__sticky">
         <header className="ch-products__head">
-          <h2 className="ch-h">{d.title}</h2>
+          <WeldTitle text={d.title} className="ch-h" />
         </header>
         <div className="ring" style={{ '--n': items.length }}>
           <div className="ring__spin">
             {items.map((it, i) => (
-              <figure className={`ring__item${it.card ? ' ring__item--card' : ''}`} key={it.title} style={{ '--i': i }}>
+              <figure className="ring__item" key={it.title} style={{ '--i': i }}>
                 <Photo p={it.photo} alt={it.title} />
                 <figcaption><b>{it.title}</b><small>{it.line}</small></figcaption>
               </figure>
@@ -398,10 +398,10 @@ function Film() {
   return (
     <section className="film" data-pin aria-label={d.title}>
       <div className="film__sticky">
-        <h3 className="film__title">{d.title}</h3>
+        <h3 className="film__title" data-text={d.title}>{d.title}</h3>
         <div className="film__track" style={{ '--n': d.items.length }}>
           {d.items.map((it, i) => (
-            <figure className={`film__frame${it.cutout ? ' film__frame--cutout' : ''}`} key={it.title} style={{ '--i': i }}>
+            <figure className={`film__frame${it.cutout ? ' film__frame--cutout' : ''}`} key={it.title} style={{ '--i': i, '--z': it.zoom || 1.25 }}>
               <Photo p={it.photo} alt={it.title} />
               <figcaption>
                 <small>{String(i + 1).padStart(2, '0')} / {String(d.items.length).padStart(2, '0')}</small>
@@ -462,9 +462,10 @@ function RiderDay() {
         {d.title.map((l, i) => <span key={i}>{l}</span>)}
       </h2>
       <div className="ch-rider__strip" aria-label="Equipamiento rider">
+        {/* la lista va dos veces para que la franja corra sin fin */}
         <ul>
-          {d.items.map((it) => (
-            <li key={it.name}>
+          {[...d.items, ...d.items].map((it, i) => (
+            <li key={i} aria-hidden={i >= d.items.length ? 'true' : undefined}>
               <img src={it.src} alt="" loading="lazy" />
               <span>{it.name}</span>
             </li>
@@ -489,7 +490,7 @@ function Community() {
   return (
     <section className="ch ch-community" data-progress data-chapter={d.label}>
       <div className="ch-community__head">
-        <h2 className="ch-h">{d.title}</h2>
+        <StickerTitle text={d.title} className="ch-h" />
       </div>
       <div className="ch-community__grid">
         <a className="ev ev--big" href={first.href} target="_blank" rel="noopener noreferrer">
@@ -535,7 +536,7 @@ function ContactScene() {
           </div>
         </div>
         <div className="ch-join__copy">
-          <h2 className="ch-join__title">{d.title.map((l) => <span key={l}>{l}</span>)}</h2>
+          <SlideTitle lines={d.title} className="ch-join__title" />
           <p>{d.text}</p>
           <ul className="ch-join__contact">
             <li><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp {CONTACT.phone}</a></li>
@@ -556,6 +557,7 @@ export default function Home({ target }) {
   const [asphalt] = useState(makeAsphalt);
   // "lit": la portada empieza su animación cuando termina la intro del faro.
   const [lit, setLit] = useState(() => !(target === 'inicio' && introPending()));
+  const [introOn, setIntroOn] = useState(() => !lit);
   const first = useRef(true);
 
   // Si se entra con un enlace a una escena (#/productos…), baja hasta ella.
@@ -569,10 +571,10 @@ export default function Home({ target }) {
 
   return (
     <div className={`home${lit ? ' is-lit' : ''}`} style={{ '--asphalt': `url(${asphalt})` }}>
-      {!lit && <HeadlightIntro onDone={() => setLit(true)} />}
+      {introOn && <HeadlightIntro onLit={() => setLit(true)} onDone={() => setIntroOn(false)} />}
       <ChapterBar active={active} />
       <Tacho active={active} tachRef={tachRef} readRef={readRef} />
-      <Street lit={lit} />
+      <Street />
       <Gate c={HOME.about} n={1} />
       <About />
       <Gate c={HOME.levels} n={2} />

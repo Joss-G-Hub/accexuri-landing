@@ -16,7 +16,7 @@
   --turquesa: #74CECA;
   --naranja: #EA9334;
 
-  --texto-suave: #B9BBB8;
+  --texto-suave: #D5D6D4; /* gris claro del manual: se lee mejor sobre negro */
   --borde: rgba(255, 255, 255, .12);
 
   --f-display: 'Montserrat', 'Arial Black', sans-serif;
@@ -275,4 +275,3 @@ body.no-scroll .totop { display: none; }
 .ty__wa a { color: var(--neon); font-weight: 700; }
 @media (max-width: 760px) { .ty__steps { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .ty__ring, .ty__tick { animation: none !important; stroke-dashoffset: 0; } }
-
