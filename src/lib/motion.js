@@ -11,7 +11,6 @@ import { useEffect } from 'react';
   data-pin           Para secciones "fijadas" (contenido position: sticky). Progreso de 0 a 1
                      mientras la sección está fija. Escribe --p. Se usa para el scroll horizontal.
   data-count="120"   Número que cuenta desde 0 hasta el valor al aparecer en pantalla.
-  data-tilt          Tarjeta que se inclina en 3D siguiendo el mouse.
   .reveal            Aparece deslizándose al entrar en pantalla (añade .is-in).
   .words             Divide el texto en palabras para animarlas una por una.
   --depth (inline)   Capa que sigue un poco al mouse (usa --mx / --my del documento).
@@ -127,7 +126,7 @@ export function useMotion(key) {
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
 
-    // Mouse: profundidad global y tarjetas con inclinación 3D
+    // Mouse: posición global (para capas con profundidad)
     const fine = window.matchMedia('(pointer: fine)').matches;
     const onMove = (e) => {
       root.style.setProperty('--mx', (e.clientX / window.innerWidth - 0.5).toFixed(3));
@@ -135,20 +134,6 @@ export function useMotion(key) {
       root.style.setProperty('--cx', `${e.clientX}px`);
       root.style.setProperty('--cy', `${e.clientY}px`);
     };
-    const tilts = fine ? [...document.querySelectorAll('[data-tilt]')] : [];
-    const tiltMove = (e) => {
-      const el = e.currentTarget;
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--rx', `${((e.clientY - r.top) / r.height - 0.5) * -10}deg`);
-      el.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 12}deg`);
-      el.style.setProperty('--gx', `${((e.clientX - r.left) / r.width) * 100}%`);
-      el.style.setProperty('--gy', `${((e.clientY - r.top) / r.height) * 100}%`);
-    };
-    const tiltLeave = (e) => {
-      e.currentTarget.style.setProperty('--rx', '0deg');
-      e.currentTarget.style.setProperty('--ry', '0deg');
-    };
-    tilts.forEach((el) => { el.addEventListener('pointermove', tiltMove); el.addEventListener('pointerleave', tiltLeave); });
 
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -162,7 +147,6 @@ export function useMotion(key) {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       window.removeEventListener('pointermove', onMove);
-      tilts.forEach((el) => { el.removeEventListener('pointermove', tiltMove); el.removeEventListener('pointerleave', tiltLeave); });
     };
   }, [key]);
 }

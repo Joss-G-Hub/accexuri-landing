@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 
-// Pantalla de carga: la X de Accexuri entra con brillo neón y luego la pantalla sube.
+// Pantalla de carga corta (la X de Accexuri) para quien entra directo a una sección.
+// En el inicio se muestra en su lugar la intro del faro (home/HeadlightIntro.jsx).
 // Solo aparece al abrir el sitio, no al cambiar de página.
 export default function Loader() {
-  const [state, setState] = useState('on');
+  // En el inicio no hace falta: ahí la intro es el faro de la moto encendiéndose.
+  const [state, setState] = useState(() => (/^#\/[a-z]/.test(window.location.hash) ? 'on' : 'gone'));
 
   useEffect(() => {
+    if (state === 'gone') return undefined;
     const start = performance.now();
-    const minTime = 900; // también con "reducir movimiento": se muestra quieta, sin animación
+    const minTime = 600;
     let done = false;
     const timers = [];
     const finish = () => {
@@ -16,12 +19,12 @@ export default function Loader() {
       const wait = Math.max(0, minTime - (performance.now() - start));
       timers.push(setTimeout(() => {
         setState('out');
-        timers.push(setTimeout(() => setState('gone'), 500));
+        timers.push(setTimeout(() => setState('gone'), 650));
       }, wait));
     };
     if (document.readyState === 'complete') finish();
     else window.addEventListener('load', finish);
-    timers.push(setTimeout(finish, 1600)); // por si alguna imagen tarda demasiado
+    timers.push(setTimeout(finish, 2200)); // por si alguna imagen tarda demasiado
     return () => {
       window.removeEventListener('load', finish);
       timers.forEach(clearTimeout);
@@ -33,8 +36,6 @@ export default function Loader() {
     <div className={`loader${state === 'out' ? ' loader--out' : ''}`} aria-hidden="true">
       <div className="loader__inner">
         <img className="loader__x" src="marca/isotipo-x.svg" alt="" width="124" height="66" />
-        <p className="loader__word">accessories world</p>
-        <span className="loader__bar"><span /></span>
       </div>
     </div>
   );

@@ -1,0 +1,593 @@
+import { useEffect, useRef, useState } from 'react';
+import { HOME, LINES, CONTACT, WHATSAPP, ABOUT, COMPARE, PRODUCTS } from '../../data/content.js';
+import { to } from '../../lib/router.js';
+import ContactForm from './ContactForm.jsx';
+import Photo from './Photo.jsx';
+import HeadlightIntro, { introPending } from './HeadlightIntro.jsx';
+import { startCityLights } from './cityLights.js';
+import { startHandlebar } from './handlebar3d.js';
+import './home.css';
+
+/*
+  Accexuri — una sola experiencia que se recorre bajando (sin páginas ni pestañas).
+  Siete escenas, cada una con una forma distinta para no repetir bloques:
+    01 La calle    → luces de la ciudad que forman la X en 3D y se reflejan en el asfalto mojado
+    02 Nosotros    → manifiesto que se ilumina con el scroll + productos en espejos retrovisores
+    03 Líneas      → manubrio 3D (WebGL) que cambia de color por línea + comparación
+    04 Productos   → vitrina 3D giratoria de empaques + película horizontal con fotos de producto
+    05 Rider       → titular relleno de foto + franja diagonal de equipamiento
+    06 Comunidad   → fondo neón, eventos del grupo (bloque de blog)
+    07 Contacto    → letrero de la X en 3D que se enciende + formulario
+  Al final, las luces de la calle vuelven y forman el logo de Accexuri (cierre).
+  Entre escenas hay un "túnel": luces que pasan a los lados y el nombre gigante en 3D.
+  Arriba, los capítulos en letra pequeña para saltar a cada escena; abajo, un tacómetro
+  marca cuánto llevas recorrido. Los enlaces #/nosotros, #/productos… llevan a su escena.
+*/
+
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const CHAPTERS = ['street', 'about', 'levels', 'products', 'rider', 'community', 'contact'].map((k) => HOME[k]);
+const TOTAL = String(CHAPTERS.length).padStart(2, '0');
+const num = (i) => String(i + 1).padStart(2, '0');
+
+/* Asfalto: textura de ruido generada una vez en un canvas (sin descargar imágenes). */
+function makeAsphalt() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 220;
+  const g = c.getContext('2d');
+  const img = g.createImageData(220, 220);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const r = Math.random();
+    const v = r > 0.985 ? 120 + Math.random() * 80 : 8 + Math.random() * 18; // granos claros sueltos
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  return c.toDataURL('image/png');
+}
+
+/*
+  Avance del recorrido: el capítulo activo (para el menú) y cuánto llevas de la página
+  (para la aguja del tacómetro). La aguja se mueve sin volver a renderizar React.
+*/
+function useRide(tachRef, readRef) {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    let raf = 0, last = -1;
+    const secs = [...document.querySelectorAll('.home [data-chapter]')];
+    const update = () => {
+      raf = 0;
+      let i = 0;
+      while (i < secs.length - 1 && secs[i + 1].getBoundingClientRect().top <= LINE) i += 1;
+      if (i !== last) { last = i; setActive(i); }
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const t = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      tachRef.current?.style.setProperty('--t', t.toFixed(4));
+      if (readRef.current) readRef.current.textContent = `${Math.round(t * 100)}%`;
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
+  }, [tachRef, readRef]);
+  return active;
+}
+
+const LINE = 110; // línea de referencia: justo debajo de la barra de arriba
+// Lleva a la escena con ese id ('nosotros', 'productos'…). 'inicio' va arriba del todo.
+export function scrollToChapter(id, instant = false) {
+  const i = CHAPTERS.findIndex((c) => c.id === id);
+  const el = document.querySelectorAll('.home [data-chapter]')[i];
+  if (!el) return;
+  const y = i <= 0 ? 0 : el.getBoundingClientRect().top + window.scrollY - (LINE - 1);
+  window.scrollTo({ top: y, behavior: instant || reduceMotion() ? 'instant' : 'smooth' });
+}
+// Enlace a una escena: funciona aunque se haga clic dos veces seguidas en el mismo.
+const go = (id) => (e) => {
+  e.preventDefault();
+  if (window.location.hash !== to(id)) window.history.replaceState(null, '', to(id));
+  scrollToChapter(id);
+};
+
+/* Menú de capítulos, arriba */
+function ChapterBar({ active }) {
+  return (
+    <nav className="chbar" aria-label="Capítulos del inicio">
+      <ol>
+        {CHAPTERS.map((c, i) => (
+          <li key={c.label}>
+            <button type="button" aria-current={i === active ? 'step' : undefined} onClick={go(c.id)}>
+              <b>{num(i)}</b> <span>{c.label}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+/* Tacómetro 3D: la aguja sube según cuánto llevas recorrido de la página */
+function Tacho({ active, tachRef, readRef }) {
+  const ticks = Array.from({ length: 11 }, (_, i) => i); // 0..10, como las rpm x1000
+  const R = 62;
+  return (
+    <div className="tacho" ref={tachRef} aria-hidden="true">
+      <div className="tacho__body">
+        <svg viewBox="-80 -80 160 160" className="tacho__face">
+          <defs>
+            <radialGradient id="tachoFace" cx="50%" cy="40%" r="60%">
+              <stop offset="0" stopColor="#2a2f37" />
+              <stop offset="1" stopColor="#07080a" />
+            </radialGradient>
+          </defs>
+          <circle r="76" fill="url(#tachoFace)" stroke="#3a3f46" strokeWidth="3" />
+          {ticks.map((i) => {
+            const a = (-120 + (i / 10) * 240) * (Math.PI / 180);
+            const big = i % 2 === 0;
+            const r1 = big ? R - 12 : R - 6;
+            const red = i >= 8;
+            return (
+              <g key={i}>
+                <line x1={Math.sin(a) * r1} y1={-Math.cos(a) * r1} x2={Math.sin(a) * R} y2={-Math.cos(a) * R} stroke={red ? '#EA9334' : '#fff'} strokeWidth={big ? 3 : 1.5} />
+                {big && <text x={Math.sin(a) * (R - 22)} y={-Math.cos(a) * (R - 22) + 4} textAnchor="middle" className="tacho__num">{i}</text>}
+              </g>
+            );
+          })}
+          <path d={`M ${Math.sin(-2.094) * (R + 6)} ${-Math.cos(-2.094) * (R + 6)} A ${R + 6} ${R + 6} 0 1 1 ${Math.sin(2.094) * (R + 6)} ${-Math.cos(2.094) * (R + 6)}`} fill="none" stroke="rgba(221,222,0,.18)" strokeWidth="3" />
+          <path className="tacho__arc" pathLength="1" d={`M ${Math.sin(-2.094) * (R + 6)} ${-Math.cos(-2.094) * (R + 6)} A ${R + 6} ${R + 6} 0 1 1 ${Math.sin(2.094) * (R + 6)} ${-Math.cos(2.094) * (R + 6)}`} fill="none" stroke="#DDDE00" strokeWidth="3" />
+        </svg>
+        <span className="tacho__needle" />
+        <span className="tacho__hub" />
+        <span className="tacho__read" ref={readRef}>0%</span>
+      </div>
+      <span className="tacho__label" key={active}>{CHAPTERS[active].label}</span>
+    </div>
+  );
+}
+
+/* Túnel entre capítulos: luces que pasan a los lados y el nombre del capítulo gigante en 3D */
+const STREAKS = Array.from({ length: 26 }, (_, i) => ({
+  y: (i * 37) % 100,
+  l: 12 + ((i * 53) % 30),
+  d: i % 2 ? 1 : -1,
+  c: ['#DDDE00', '#FFFFFF', '#DDDE00', '#EA9334', '#74CECA'][i % 5],
+  s: 0.6 + ((i * 29) % 10) / 10,
+}));
+// Número pseudoaleatorio fijo (siempre el mismo para cada letra) para variar los efectos.
+const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
+
+function Gate({ c, n }) {
+  const letters = [...c.label];
+  const word = (cls = '') => (
+    <span className={`gate__w ${cls}`}>
+      {letters.map((ch, i) => (
+        <span key={i} className="gate__l" style={{ '--i': i, '--r1': rnd(i, 1).toFixed(3), '--r2': rnd(i, 2).toFixed(3), '--r3': rnd(i, 3).toFixed(3) }}>{ch}</span>
+      ))}
+    </span>
+  );
+  return (
+    <section className={`gate gate--${c.fx}`} data-progress aria-hidden="true" style={{ '--sky': c.sky, '--n': letters.length }}>
+      <div className="gate__streaks">
+        {STREAKS.map((st, i) => (
+          <span key={i} style={{ '--y': `${st.y}%`, '--l': `${st.l}vw`, '--dir': st.d, '--c': st.c, '--s': st.s }} />
+        ))}
+      </div>
+      <div className="gate__word">
+        {c.fx === 'tricolor'
+          ? <>{word('gate__w--a')}{word('gate__w--b')}{word('gate__w--c')}{word('gate__w--main')}</>
+          : word('gate__w--main')}
+      </div>
+      <p className="gate__label">{num(n)} / {TOTAL}</p>
+    </section>
+  );
+}
+
+/* La calle: después de la intro del faro, las luces de la ciudad forman la X de Accexuri
+   y aparecen los cascos flotando. La portada queda fija un momento: al bajar, el titular se
+   abre hacia los lados, la X se desarma y los cascos salen volando. */
+function Street({ lit }) {
+  const d = HOME.street;
+  const sec = useRef(null);
+  const cv = useRef(null);
+  useEffect(() => (!lit ? undefined : startCityLights(cv.current, {
+    src: 'marca/isotipo-x.svg',
+    reduce: reduceMotion(),
+    reflect: false, // una sola X (sin reflejo en el piso)
+    getScroll: () => {
+      if (!sec.current) return 0;
+      const r = sec.current.getBoundingClientRect();
+      const room = r.height - window.innerHeight;
+      return room > 0 ? -r.top / room : -r.top / r.height;
+    },
+  })), [lit]);
+  return (
+    <section className="ch ch-street" ref={sec} data-pin data-chapter={d.label}>
+      <div className="ch-street__sticky">
+        <Photo p={d.image} className="ch-street__photo" loading="eager" />
+        <canvas className="ch-street__canvas" ref={cv} aria-hidden="true" />
+        <div className="hl" aria-hidden="true">
+          {d.helmets.map((h, i) => (
+            <span className={`hl__h hl__h--${i}`} key={h.alt}>
+              <Photo p={h.photo} alt="" loading="eager" />
+            </span>
+          ))}
+        </div>
+        <div className="ch-street__copy">
+          <h1 className="ch-street__title">
+            {d.title.map((l, i) => <span className="ln" key={i} style={{ '--d': `${2.1 + i * 0.12}s`, '--k': i % 2 ? 1 : -1 }}><span>{l}</span></span>)}
+          </h1>
+          <p className="ch-street__text">{d.text}</p>
+          <div className="ch-street__cta">
+            <a className="btn btn--neon btn--lg" href={to(d.primary.to)} onClick={go(d.primary.to)}>{d.primary.label}</a>
+            <a className="ch-link" href={to(d.secondary.to)} onClick={go(d.secondary.to)}>{d.secondary.label} <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div className="ch-street__scroll" aria-hidden="true"><i /></div>
+      </div>
+    </section>
+  );
+}
+
+/* Retrovisor: marco cromado, vidrio con reflejos de la calle que pasan y el producto adentro.
+   Se inclina siguiendo el mouse. */
+function Mirror({ m, i }) {
+  const ref = useRef(null);
+  const onMove = (e) => {
+    const r = ref.current.getBoundingClientRect();
+    ref.current.style.setProperty('--tx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    ref.current.style.setProperty('--ty', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  };
+  const onLeave = () => { ref.current.style.setProperty('--tx', 0); ref.current.style.setProperty('--ty', 0); };
+  return (
+    <figure className={`mirror mirror--${i}`} data-speed={[undefined, -0.12, 0.1][i]}>
+      <div className="mirror__tilt" ref={ref} onPointerMove={onMove} onPointerLeave={onLeave}>
+        <div className="mirror__frame">
+          <div className="mirror__glass">
+            <span className="mirror__street" aria-hidden="true" />
+            <Photo p={m.photo} alt={m.alt} className="mirror__img" />
+            <span className="mirror__shine" aria-hidden="true" />
+          </div>
+        </div>
+        <span className="mirror__label">{m.label}</span>
+        <span className="mirror__arm" aria-hidden="true"><i /></span>
+      </div>
+    </figure>
+  );
+}
+
+/* Misión / Visión: tarjetas que giran al tocarlas o al pasar el mouse */
+function FlipCard({ k, title, text, n }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <button type="button" className={`flip flip--${k}`} aria-pressed={open} onClick={() => setOpen((v) => !v)}>
+      <span className="flip__inner">
+        <span className="flip__front">
+          <small>{n}</small>
+          <b>{title}</b>
+          <span className="flip__hint">Toca para ver <i aria-hidden="true">↻</i></span>
+          <img src="marca/isotipo-x.svg" alt="" aria-hidden="true" />
+        </span>
+        <span className="flip__back">
+          <small>{title}</small>
+          <span>{text}</span>
+        </span>
+      </span>
+    </button>
+  );
+}
+
+/* Nosotros */
+function About() {
+  const d = HOME.about;
+  return (
+    <section className="ch ch-bike" data-progress data-chapter={d.label}>
+      <div className="ch-bike__grid">
+        <h2 className="ch-bike__title words">{d.title}</h2>
+        <div className="ch-bike__mirrors">
+          {d.mirrors.map((m, i) => <Mirror m={m} i={i} key={m.alt} />)}
+        </div>
+        <div className="ch-bike__side">
+          <ol className="ch-bike__pillars">
+            {d.pillars.map((p, i) => <li key={p} style={{ '--i': i }}>{p}</li>)}
+          </ol>
+        </div>
+        <div className="ch-bike__mv">
+          <FlipCard k="mision" n="01" title="Misión" text={ABOUT.mission} />
+          <FlipCard k="vision" n="02" title="Visión" text={ABOUT.vision} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* Líneas */
+function Levels() {
+  const d = HOME.levels;
+  const [line, setLine] = useState(0);
+  const sec = useRef(null);
+  const cv = useRef(null);
+  const lineRef = useRef(0);
+  const [has3d, setHas3d] = useState(true);
+  lineRef.current = line;
+  useEffect(() => {
+    const keys = LINES.items.map((it) => it.key);
+    const stop = startHandlebar(cv.current, {
+      reduce: reduceMotion(),
+      getColor: () => d.colors[keys[lineRef.current]],
+      getProgress: () => { if (!sec.current) return 0; const r = sec.current.getBoundingClientRect(); const vh = window.innerHeight; return Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))); },
+    });
+    if (!stop) setHas3d(false);
+    return () => stop && stop();
+  }, [d.colors]);
+  const it = LINES.items[line];
+  return (
+    <section className="ch ch-levels" ref={sec} data-line={it.key} data-chapter={d.label}>
+      <div className="ch-levels__ghost" aria-hidden="true">{it.name}</div>
+      <header className="ch-levels__head">
+        <h2 className="ch-h">{d.title}</h2>
+      </header>
+      <div className="ch-levels__stage">
+        {has3d
+          ? <canvas ref={cv} className="ch-levels__canvas" role="img" aria-label={`Manubrio con puños de la línea ${it.name}`} />
+          : <img className="ch-levels__fallback" src={LINES.image} alt="Las tres líneas de Accexuri" />}
+        {has3d && <span className="ch-levels__hint" aria-hidden="true">{d.hint}</span>}
+        <figure className="ch-levels__box" aria-hidden="true">
+          <img src={LINES.image} alt="" loading="lazy" />
+          <span className="ch-levels__spot" />
+          <span className="ch-levels__sweep" key={`s-${it.key}`} />
+          <figcaption>Empaque {it.name}</figcaption>
+        </figure>
+        <ul className="ch-levels__facts" key={`f-${it.key}`}>
+          {COMPARE.rows.filter((r) => r.type !== 'level').map((r, i) => (
+            <li key={r.label} style={{ '--i': i }}><small>{r.label}</small><b>{r.values[line]}</b></li>
+          ))}
+        </ul>
+      </div>
+      <div className="ch-levels__pick">
+        <div className="ch-levels__tabs" role="tablist" aria-label="Líneas de producto">
+          {LINES.items.map((l, i) => (
+            <button key={l.key} type="button" role="tab" aria-selected={i === line} data-k={l.key} onClick={() => setLine(i)}>
+              {l.name}
+            </button>
+          ))}
+        </div>
+        <p className="ch-levels__desc" role="tabpanel" key={it.key}><strong>{it.tag}.</strong> {it.text}</p>
+        <dl className="ch-levels__meter">
+          {COMPARE.rows.filter((r) => r.type === 'level').map((r) => (
+            <div key={r.label}>
+              <dt>{r.label}</dt>
+              <dd style={{ '--v': r.values[line] }} aria-label={`${r.values[line]} de 3`}><i /><i /><i /></dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+/* Productos: vitrina 3D que gira mientras bajas */
+function ProductsScene() {
+  const d = HOME.products;
+  const items = PRODUCTS.items;
+  return (
+    <section className="ch ch-products" data-pin data-chapter={d.label}>
+      <div className="ch-products__sticky">
+        <header className="ch-products__head">
+          <h2 className="ch-h">{d.title}</h2>
+        </header>
+        <div className="ring" style={{ '--n': items.length }}>
+          <div className="ring__spin">
+            {items.map((it, i) => (
+              <figure className={`ring__item${it.card ? ' ring__item--card' : ''}`} key={it.title} style={{ '--i': i }}>
+                <Photo p={it.photo} alt={it.title} />
+                <figcaption><b>{it.title}</b><small>{it.line}</small></figcaption>
+              </figure>
+            ))}
+          </div>
+          <span className="ring__floor" aria-hidden="true" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* Película: fotos grandes que pasan de lado mientras bajas (la sección se queda fija) */
+function Film() {
+  const d = HOME.film;
+  return (
+    <section className="film" data-pin aria-label={d.title}>
+      <div className="film__sticky">
+        <h3 className="film__title">{d.title}</h3>
+        <div className="film__track" style={{ '--n': d.items.length }}>
+          {d.items.map((it, i) => (
+            <figure className={`film__frame${it.cutout ? ' film__frame--cutout' : ''}`} key={it.title} style={{ '--i': i }}>
+              <Photo p={it.photo} alt={it.title} />
+              <figcaption>
+                <small>{String(i + 1).padStart(2, '0')} / {String(d.items.length).padStart(2, '0')}</small>
+                <b>{it.title}</b>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <span className="film__bar" aria-hidden="true"><i /></span>
+      </div>
+    </section>
+  );
+}
+
+/* Cierre: las luces de la calle vuelven y, al bajar, forman el logo de Accexuri */
+function Finale() {
+  const d = HOME.finale;
+  const sec = useRef(null);
+  const cv = useRef(null);
+  useEffect(() => startCityLights(cv.current, {
+    src: 'marca/logo-accexuri-negativo.svg',
+    reduce: reduceMotion(),
+    assemble: 'scroll',
+    sampleWidth: 520,
+    density: 2,
+    reflect: false,
+    spin: 0.4,
+    layout: (w, h) => ({ cx: w / 2, cy: h * 0.42, scale: Math.min(w * 0.82, 1100) }),
+    getScroll: () => {
+      if (!sec.current) return 0;
+      const r = sec.current.getBoundingClientRect();
+      const room = r.height - window.innerHeight;
+      return room > 0 ? -r.top / room : 1;
+    },
+  }), []);
+  return (
+    <section className="finale" ref={sec} data-pin aria-label="Accexuri">
+      <div className="finale__sticky">
+        <canvas className="finale__canvas" ref={cv} aria-hidden="true" />
+        <h2 className="sr-only">Accexuri — Accessories world</h2>
+        <div className="finale__end">
+          <p className="finale__line">{d.line}</p>
+          <button type="button" className="btn btn--neon btn--lg" onClick={() => { window.history.replaceState(null, '', to('inicio')); scrollToChapter('inicio'); }}>
+            {d.button} <span aria-hidden="true">↑</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* Rider */
+function RiderDay() {
+  const d = HOME.rider;
+  return (
+    <section className="ch ch-rider" data-progress data-chapter={d.label}>
+      <h2 className="ch-rider__title" style={{ '--photo': `url(${new URL(d.photo, document.baseURI).href})` }}>
+        {d.title.map((l, i) => <span key={i}>{l}</span>)}
+      </h2>
+      <div className="ch-rider__strip" aria-label="Equipamiento rider">
+        <ul>
+          {d.items.map((it) => (
+            <li key={it.name}>
+              <img src={it.src} alt="" loading="lazy" />
+              <span>{it.name}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+// Si la foto de un evento no carga, la tarjeta se muestra como afiche (sin ícono de imagen rota).
+const noImg = (img) => {
+  const card = img.parentElement;
+  card.classList.add('ev--noimg');
+  card.style.setProperty('--x-logo', `url(${new URL('marca/isotipo-x.svg', document.baseURI).href})`);
+};
+
+/* Comunidad */
+function Community() {
+  const d = HOME.community;
+  const [first, ...rest] = d.events;
+  return (
+    <section className="ch ch-community" data-progress data-chapter={d.label}>
+      <div className="ch-community__head">
+        <h2 className="ch-h">{d.title}</h2>
+      </div>
+      <div className="ch-community__grid">
+        <a className="ev ev--big" href={first.href} target="_blank" rel="noopener noreferrer">
+          <Photo p={first.photo} onMissing={noImg} />
+          <span className="ev__meta"><b>{first.title}</b><small>{first.place} · Ver nota ↗</small></span>
+        </a>
+        {rest.map((e, i) => (
+          <a className="ev" key={e.href} href={e.href} target="_blank" rel="noopener noreferrer">
+            <Photo p={e.photo} onMissing={noImg} />
+            <span className="ev__meta"><b>{e.title}</b><small>{e.place} · Ver nota ↗</small></span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* Contacto */
+function ContactScene() {
+  const d = HOME.contact;
+  const sign = useRef(null);
+  useEffect(() => {
+    const el = sign.current;
+    const io = new IntersectionObserver(([en]) => {
+      if (en.isIntersecting) { el.dataset.on = '1'; io.disconnect(); }
+    }, { threshold: 0.45 });
+    io.observe(el);
+    const move = (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--rx', `${((e.clientY - (r.top + r.height / 2)) / window.innerHeight) * -18}deg`);
+      el.style.setProperty('--ry', `${((e.clientX - (r.left + r.width / 2)) / window.innerWidth) * 30}deg`);
+    };
+    if (!reduceMotion()) window.addEventListener('pointermove', move, { passive: true });
+    return () => { io.disconnect(); window.removeEventListener('pointermove', move); };
+  }, []);
+  const wa = `https://wa.me/${WHATSAPP.number}?text=${encodeURIComponent(WHATSAPP.message)}`;
+  return (
+    <section className="ch ch-join" data-progress data-chapter={d.label}>
+      <div className="ch-join__left">
+        <div className="ch-join__sign" ref={sign} aria-hidden="true">
+          <div className="xsign">
+            {Array.from({ length: 12 }, (_, i) => <img key={i} src="marca/isotipo-x.svg" alt="" style={{ '--z': i }} />)}
+          </div>
+        </div>
+        <div className="ch-join__copy">
+          <h2 className="ch-join__title">{d.title.map((l) => <span key={l}>{l}</span>)}</h2>
+          <p>{d.text}</p>
+          <ul className="ch-join__contact">
+            <li><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp {CONTACT.phone}</a></li>
+            <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
+            <li>{CONTACT.country}</li>
+          </ul>
+        </div>
+      </div>
+      <ContactForm />
+    </section>
+  );
+}
+
+export default function Home({ target }) {
+  const tachRef = useRef(null);
+  const readRef = useRef(null);
+  const active = useRide(tachRef, readRef);
+  const [asphalt] = useState(makeAsphalt);
+  // "lit": la portada empieza su animación cuando termina la intro del faro.
+  const [lit, setLit] = useState(() => !(target === 'inicio' && introPending()));
+  const first = useRef(true);
+
+  // Si se entra con un enlace a una escena (#/productos…), baja hasta ella.
+  useEffect(() => {
+    if (target === 'inicio' && first.current) { first.current = false; return undefined; }
+    const isFirst = first.current; // al entrar con el enlace, salta directo; después, baja suave
+    first.current = false;
+    const t = setTimeout(() => scrollToChapter(target, isFirst), isFirst ? 120 : 0);
+    return () => clearTimeout(t);
+  }, [target]);
+
+  return (
+    <div className={`home${lit ? ' is-lit' : ''}`} style={{ '--asphalt': `url(${asphalt})` }}>
+      {!lit && <HeadlightIntro onDone={() => setLit(true)} />}
+      <ChapterBar active={active} />
+      <Tacho active={active} tachRef={tachRef} readRef={readRef} />
+      <Street lit={lit} />
+      <Gate c={HOME.about} n={1} />
+      <About />
+      <Gate c={HOME.levels} n={2} />
+      <Levels />
+      <Gate c={HOME.products} n={3} />
+      <ProductsScene />
+      <Film />
+      <Gate c={HOME.rider} n={4} />
+      <RiderDay />
+      <Gate c={HOME.community} n={5} />
+      <Community />
+      <Gate c={HOME.contact} n={6} />
+      <ContactScene />
+      <Finale />
+      <div className="grain" aria-hidden="true" />
+    </div>
+  );
+}

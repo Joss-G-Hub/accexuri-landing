@@ -14,7 +14,6 @@ export default function Footer() {
           <ul>
             <li><a href={to('inicio')}>Inicio</a></li>
             {NAV.map((n) => <li key={n.id}><a href={to(n.id)}>{n.label}</a></li>)}
-            <li><a href={to('contacto')}>Contacto</a></li>
           </ul>
         </nav>
         <ul className="footer__contact">
