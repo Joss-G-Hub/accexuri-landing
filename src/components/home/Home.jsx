@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { HOME, LINES, CONTACT, WHATSAPP, ABOUT, COMPARE, PRODUCTS } from '../../data/content.js';
 import { photo } from '../../data/photos.js';
 import { to } from '../../lib/router.js';
+import { setVar } from '../../lib/motion.js';
 import ContactForm from './ContactForm.jsx';
 import Photo from './Photo.jsx';
 import { MarkerTitle, ChromaTitle, WeldTitle, StickerTitle, SlideTitle } from './titles.jsx';
@@ -65,18 +66,22 @@ function useRide(tachRef, readRef) {
       const vh = window.innerHeight;
       secs.forEach((el) => {
         const top = el.getBoundingClientRect().top;
-        el.style.setProperty('--e', Math.min(1, Math.max(0, (vh - top) / (vh * 0.75))).toFixed(3));
+        setVar(el, '--e', Math.min(1, Math.max(0, (vh - top) / (vh * 0.75))).toFixed(2));
       });
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const t = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-      tachRef.current?.style.setProperty('--t', t.toFixed(4));
+      setVar(tachRef.current, '--t', t.toFixed(3));
       if (readRef.current) readRef.current.textContent = `${Math.round(t * 100)}%`;
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    // escenas fuera de pantalla: animaciones en pausa (ahorra trabajo mientras bajas)
+    const scenes = [...document.querySelectorAll('.home > section, .home > .gate')];
+    const off = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-off', !e.isIntersecting)), { rootMargin: '25% 0px' });
+    scenes.forEach((el) => off.observe(el));
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
+    return () => { cancelAnimationFrame(raf); off.disconnect(); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
   }, [tachRef, readRef]);
   return active;
 }
@@ -86,7 +91,9 @@ function useRide(tachRef, readRef) {
 function useSpeed() {
   useEffect(() => {
     if (reduceMotion()) return undefined;
-    const root = document.documentElement;
+    const fx = document.querySelector('.speedfx') || document.createElement('i');
+    const els = () => document.querySelectorAll('.speedfx, .tacho');
+    const put = (v) => els().forEach((el) => setVar(el, '--v', v));
     let lastY = window.scrollY, lastT = performance.now(), v = 0, raf = 0;
     const loop = (now) => {
       const dy = Math.abs(window.scrollY - lastY);
@@ -94,9 +101,10 @@ function useSpeed() {
       lastY = window.scrollY; lastT = now;
       const target = Math.min(1, (dy / dt) / 4); // 4 px/ms ≈ bajar muy rápido
       v += (target - v) * (target > v ? 0.35 : 0.06); // sube rápido, baja suave
-      root.style.setProperty('--v', v.toFixed(3));
+      fx.classList.toggle('is-fast', v > 0.35);
+      put(v.toFixed(2));
       raf = v > 0.002 ? requestAnimationFrame(loop) : 0;
-      if (!raf) root.style.setProperty('--v', '0');
+      if (!raf) { put('0'); fx.classList.remove('is-fast'); }
     };
     const onScroll = () => { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(loop); } };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -372,6 +380,7 @@ function Levels() {
   const [line, setLine] = useState(0);
   const sec = useRef(null);
   const duo = useRef(null);
+  const bars = useRef(null);
 
   useEffect(() => {
     const el = sec.current;
@@ -381,7 +390,7 @@ function Levels() {
       const r = el.getBoundingClientRect();
       const room = r.height - window.innerHeight;
       const p = room > 0 ? Math.min(1, Math.max(0, -r.top / room)) : 0;
-      for (let i = 0; i < 3; i += 1) el.style.setProperty(`--b${i}`, Math.min(1, Math.max(0, p * 3 - i)).toFixed(3));
+      for (let i = 0; i < 3; i += 1) setVar(bars.current, `--b${i}`, Math.min(1, Math.max(0, p * 3 - i)).toFixed(3));
       setLine(Math.min(2, Math.floor(p * 3)));
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(update); };
@@ -453,7 +462,7 @@ function Levels() {
             ))}
           </dl>
         </div>
-        <div className="ch-levels__bars" aria-hidden="true">
+        <div className="ch-levels__bars" ref={bars} aria-hidden="true">
           {LINES.items.map((l, i) => <span key={l.key} data-k={l.key}><i style={{ transform: `scaleX(var(--b${i}, 0))` }} /></span>)}
           <small>Sigue bajando</small>
         </div>
@@ -588,23 +597,25 @@ function RiderDay() {
   useEffect(() => {
     const ul = strip.current;
     if (!ul) return undefined;
+    // solo se recalcula cuando la tira se mueve (al bajar) y está en pantalla
     let raf = 0;
     let on = false;
     const tick = () => {
+      raf = 0;
       const mid = window.innerWidth / 2;
       for (const li of ul.children) {
         const r = li.getBoundingClientRect();
+        if (r.right < -200 || r.left > window.innerWidth + 200) { setVar(li, '--c', '0'); continue; }
         const c = Math.max(0, 1 - Math.abs(r.left + r.width / 2 - mid) / Math.max(mid * 0.6, r.width * 1.1));
-        li.style.setProperty('--c', c.toFixed(3));
+        setVar(li, '--c', c.toFixed(2));
       }
-      raf = on ? requestAnimationFrame(tick) : 0;
     };
-    const io = new IntersectionObserver(([e]) => {
-      on = e.isIntersecting;
-      if (on && !raf) raf = requestAnimationFrame(tick);
-    });
+    const onScroll = () => { if (on && !raf) raf = requestAnimationFrame(tick); };
+    const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; onScroll(); });
     io.observe(ul);
-    return () => { io.disconnect(); on = false; cancelAnimationFrame(raf); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => { io.disconnect(); on = false; cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
   }, []);
   return (
     <section className="ch ch-rider" data-progress data-chapter={d.label}>

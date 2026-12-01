@@ -6,18 +6,24 @@
     <title>Accexuri — Accessories World | Accesorios para motos</title>
     <meta name="description" content="Accexuri: accesorios para motocicletas que combinan estética, funcionalidad y precio justo. Líneas Estándar, PRO y XTREME." />
     <meta name="theme-color" content="#000000" />
-    <!-- Vista previa al compartir el enlace (WhatsApp, Facebook, LinkedIn…).
-         Cuando la página tenga dominio, cambia ./og-image.jpg por la dirección completa,
-         por ejemplo https://accexuri.com/og-image.jpg, para que todas las apps la muestren. -->
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <!-- Dirección oficial de la página. Si se publica en otro dominio, cambia accexuri.com
+         aquí, en og:url, og:image, en los datos de Google (más abajo) y en public/sitemap.xml y public/robots.txt. -->
+    <link rel="canonical" href="https://accexuri.com/" />
+    <!-- Vista previa al compartir el enlace (WhatsApp, Facebook, LinkedIn…) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Accexuri" />
     <meta property="og:title" content="Accexuri — El estilo no debe ser un privilegio" />
     <meta property="og:description" content="Accesorios para motos que combinan estética, funcionalidad y precio justo. Líneas Estándar, PRO y XTREME." />
-    <meta property="og:image" content="./og-image.jpg" />
+    <meta property="og:url" content="https://accexuri.com/" />
+    <meta property="og:image" content="https://accexuri.com/og-image.jpg" />
+    <meta property="og:image:alt" content="Accexuri — accesorios para motos" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="es_EC" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Accexuri — El estilo no debe ser un privilegio" />
+    <meta name="twitter:image" content="https://accexuri.com/og-image.jpg" />
     <link rel="icon" type="image/svg+xml" href="./marca/isotipo-x.svg" />
     <!-- la foto de la portada se pide primero, para que la X no aparezca vacía -->
     <link rel="preload" as="image" href="./img/xuri/calleNoche.webp" fetchpriority="high" />
@@ -26,10 +32,36 @@
     <!-- Tipografías del manual: Montserrat y Poppins (secundarias, gratuitas).
          Montserrat Black / Black Italic sustituye a Gotham Black y Gutsand, que son de pago.
          Anton sustituye a Tungsten Bold (titulares grandes) hasta tener la licencia. -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:ital,wght@0,400;0,600;0,800;0,900;1,800;1,900&family=Poppins:wght@400;500;600&display=swap" />
+    <!-- se cargan sin bloquear: la página se dibuja enseguida y las letras aparecen al llegar -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:ital,wght@0,400;0,600;0,800;0,900;1,800;1,900&family=Poppins:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:ital,wght@0,400;0,600;0,800;0,900;1,800;1,900&family=Poppins:wght@400;500;600&display=swap" media="print" data-font />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:ital,wght@0,400;0,600;0,800;0,900;1,800;1,900&family=Poppins:wght@400;500;600&display=swap" /></noscript>
+    <!-- Datos para Google: quién es la marca y cómo contactarla -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Accexuri",
+      "alternateName": "Accexuri — Accessories World",
+      "url": "https://accexuri.com/",
+      "logo": "https://accexuri.com/og-image.jpg",
+      "slogan": "El estilo no debe ser un privilegio.",
+      "description": "Accesorios y repuestos para motocicletas: líneas Estándar, PRO y XTREME.",
+      "email": "comercioxurisa@gmail.com",
+      "telephone": "+593 97 878 6285",
+      "address": { "@type": "PostalAddress", "addressCountry": "EC" },
+      "parentOrganization": { "@type": "Organization", "name": "Xuri Group", "url": "https://xurisa.com/" }
+    }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <!-- para buscadores y navegadores sin JavaScript -->
+    <noscript>
+      <h1>Accexuri — El estilo no debe ser un privilegio.</h1>
+      <p>Accesorios y repuestos para motocicletas en Ecuador, con tres líneas: Estándar, PRO y XTREME. Una marca de Xuri Group.</p>
+      <p>Contacto: comercioxurisa@gmail.com · +593 97 878 6285</p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -13,11 +13,8 @@ import { useEffect } from 'react';
   data-count="120"   Número que cuenta desde 0 hasta el valor al aparecer en pantalla.
   .reveal            Aparece deslizándose al entrar en pantalla (añade .is-in).
   .words             Divide el texto en palabras para animarlas una por una.
-  --depth (inline)   Capa que sigue un poco al mouse (usa --mx / --my del documento).
 
-  Además escribe en <html>: --page-p (progreso de toda la página, para la barra superior),
-  --sy (píxeles desplazados, para la salida de la portada),
-  --mx / --my (posición del mouse de -0.5 a 0.5).
+  Además escribe --page-p (progreso de toda la página) en la barra superior .progress.
   Respeta la opción del sistema "reducir movimiento".
 */
 
@@ -65,6 +62,20 @@ function countUp(el) {
   requestAnimationFrame(step);
 }
 
+// Escribe una variable CSS solo si cambió. Cada escritura obliga al navegador a recalcular
+// los estilos de ese elemento y todo lo que tiene dentro, así que evitar las repetidas
+// es lo que mantiene el scroll fluido.
+const lastVar = new WeakMap();
+export function setVar(el, name, value) {
+  if (!el) return;
+  let m = lastVar.get(el);
+  if (!m) { m = {}; lastVar.set(el, m); }
+  const v = String(value);
+  if (m[name] === v) return;
+  m[name] = v;
+  el.style.setProperty(name, v);
+}
+
 export function useMotion(key) {
   useEffect(() => {
     const root = document.documentElement;
@@ -77,7 +88,6 @@ export function useMotion(key) {
     if (reduce) {
       reveals.forEach((el) => el.classList.add('is-in'));
       counters.forEach((el) => { el.textContent = el.dataset.count; });
-      root.style.setProperty('--page-p', '0');
       return undefined;
     }
 
@@ -98,47 +108,39 @@ export function useMotion(key) {
     const speed = [...document.querySelectorAll('[data-speed]')];
     const prog = [...document.querySelectorAll('[data-progress]')];
     const pins = [...document.querySelectorAll('[data-pin]')];
+    const bar = document.querySelector('.progress'); // barra de progreso de arriba
     let raf = 0;
 
     const update = () => {
       raf = 0;
       const vh = window.innerHeight;
       const max = document.documentElement.scrollHeight - vh;
-      root.style.setProperty('--page-p', max > 0 ? (window.scrollY / max).toFixed(4) : '0');
-      root.style.setProperty('--sy', Math.round(window.scrollY));
+      setVar(bar, '--page-p', max > 0 ? (window.scrollY / max).toFixed(3) : '0');
 
       for (const el of speed) {
         const box = (el.parentElement || el).getBoundingClientRect();
         if (box.bottom < -300 || box.top > vh + 300) continue;
         const offset = box.top + box.height / 2 - vh / 2;
-        el.style.setProperty('--py', `${(-offset * parseFloat(el.dataset.speed)).toFixed(1)}px`);
+        setVar(el, '--py', `${(-offset * parseFloat(el.dataset.speed)).toFixed(1)}px`);
       }
       for (const el of prog) {
         const r = el.getBoundingClientRect();
         if (r.bottom < -100 || r.top > vh + 100) continue;
-        el.style.setProperty('--p', clamp((vh - r.top) / (vh + r.height)).toFixed(4));
+        setVar(el, '--p', clamp((vh - r.top) / (vh + r.height)).toFixed(3));
       }
       for (const el of pins) {
         const r = el.getBoundingClientRect();
         const room = r.height - vh;
-        el.style.setProperty('--p', room > 0 ? clamp(-r.top / room).toFixed(4) : '0');
+        setVar(el, '--p', room > 0 ? clamp(-r.top / room).toFixed(4) : '0');
       }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
 
-    // Mouse: posición global (para capas con profundidad)
     const fine = window.matchMedia('(pointer: fine)').matches;
-    const onMove = (e) => {
-      root.style.setProperty('--mx', (e.clientX / window.innerWidth - 0.5).toFixed(3));
-      root.style.setProperty('--my', (e.clientY / window.innerHeight - 0.5).toFixed(3));
-      root.style.setProperty('--cx', `${e.clientX}px`);
-      root.style.setProperty('--cy', `${e.clientY}px`);
-    };
 
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
-    if (fine) window.addEventListener('pointermove', onMove, { passive: true });
     root.classList.toggle('has-fine-pointer', fine);
 
     return () => {
@@ -146,7 +148,6 @@ export function useMotion(key) {
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
-      window.removeEventListener('pointermove', onMove);
     };
   }, [key]);
 }

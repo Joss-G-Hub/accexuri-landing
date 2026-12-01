@@ -27,9 +27,9 @@
 .ch-bike, .ch-join, .gate { background-image: var(--asphalt); background-size: 220px; }
 .ch-bike { background-color: #050506; background-blend-mode: normal; }
 .grain {
-  position: fixed; inset: -50%; z-index: 45; pointer-events: none; opacity: .07;
+  position: fixed; inset: -50%; z-index: 45; pointer-events: none; opacity: .045;
   background-image: var(--asphalt); background-size: 180px;
-  mix-blend-mode: screen; animation: grain 1s steps(6) infinite;
+  will-change: transform; animation: grain 1s steps(6) infinite; /* sin mezcla de capas: mucho más liviano */
 }
 @keyframes grain {
   0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -4%); }
@@ -906,7 +906,7 @@
     linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.6) 55%, transparent) 92% 40% / 2px 24% repeat-y,
     linear-gradient(180deg, transparent, rgba(221, 222, 0, 0.9) 55%, transparent) 95% 80% / 3px 36% repeat-y,
     linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.8) 55%, transparent) 98% 25% / 2px 28% repeat-y;
-  animation: speed-run .45s linear infinite;
+  animation: speed-run .45s linear infinite paused;
 }
 @keyframes speed-run { to { transform: translateY(-27%); } }
 /* 2. Estela de faro entre escenas */
@@ -968,4 +968,8 @@
 @keyframes dash-blink { 50% { color: #2b2f35; text-shadow: none; } }
 @keyframes dash-rev { 0% { transform: rotate(-90deg); } 50% { transform: rotate(90deg); } 70% { transform: rotate(20deg); } }
 @media (prefers-reduced-motion: reduce) { .speedfx, .sweep { display: none; } .pcard, .pcard__box, .pcard__img img, .is-started .dash, .is-started .dash__lights b, .is-started .dash__gauge i { animation: none; } }
+
+/* Rendimiento: las escenas fuera de pantalla pausan sus animaciones (las marca useRide con .is-off) */
+.is-off, .is-off *, .is-off *::before, .is-off *::after { animation-play-state: paused !important; }
+.speedfx.is-fast::before { animation-play-state: running; }
 
