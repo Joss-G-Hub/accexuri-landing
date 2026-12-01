@@ -13,15 +13,11 @@ npm run dev
 
 Se abre en http://localhost:5173
 
-## Fotos provisionales
+## Fotos
 
-Las fotos del grupo Xuri están listadas en `src/data/photos.js`. Para guardarlas dentro del proyecto (así no dependen de otras páginas), ejecuta una vez:
+Todas las fotos ya están dentro del proyecto, en `public/img/` y `public/img/xuri/`, optimizadas en `.webp` y recortadas sin fondo. No hace falta descargar nada: basta con `npm install` y `npm run dev`.
 
-```bash
-npm run fotos
-```
-
-Se descargan en `public/img/xuri/`. La página usa las versiones optimizadas `.webp` de esa misma carpeta (mucho más livianas); si falta alguna, usa el original descargado y, si tampoco está, la carga desde su web original.
+Las fotos de productos son provisionales: vienen de las páginas de Xuri Premium y Xuri Racing (la lista con sus enlaces originales está en `src/data/photos.js`). Cuando Accexuri tenga sus fotos oficiales, se reemplaza el `.webp` con el mismo nombre.
 
 ## Cómo está armada
 
