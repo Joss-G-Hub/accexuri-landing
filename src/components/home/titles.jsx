@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from 'react';
   para que ninguno se repita:
     MarkerTitle   → Nosotros: palabras que suben + marcador neón que subraya "quién eres."
     ChromaTitle   → Líneas: tres sombras (lima, naranja, turquesa) que se separan y se juntan
-    WeldTitle     → Productos: una chispa de soldadura recorre el título y lo va "forjando"
+    WeldTitle     → Productos: las palabras suben como pistones, "ciudad" brilla en neón
+                    y las dos líneas se separan al bajar (con --p de la escena fija)
     StickerTitle  → Comunidad: palabras como stickers que se estampan
     SlideTitle    → Contacto: las dos líneas llegan de lados opuestos, inclinadas a 35°, y la segunda se enciende
   Se activan una sola vez, cuando el título entra en pantalla (data-in="1").
@@ -20,7 +21,8 @@ export function useInView(threshold = 0.35) {
     if (!el) return undefined;
     if (reduce()) { setIn(true); return undefined; }
     const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { setIn(true); io.disconnect(); } }, { threshold });
-    io.observe(el);
+    // se observa el contenedor: el título empieza recortado (clip-path) y por sí solo nunca "se ve"
+    io.observe(el.parentElement || el);
     return () => io.disconnect();
   }, [threshold]);
   return [ref, inView];
@@ -53,14 +55,32 @@ export function ChromaTitle({ text, className = '' }) {
 
 export function WeldTitle({ text, className = '' }) {
   const [ref, inV] = useInView();
+  // "Repuestos que mueven la ciudad." → dos líneas; la última palabra va resaltada
+  const all = words(text);
+  const cut = Math.ceil(all.length / 2) - 1;
+  const lines = [all.slice(0, cut), all.slice(cut)];
+  let n = 0;
   return (
-    <h2 ref={ref} className={`tt tt-weld ${className}`} data-in={inV ? '1' : undefined} data-text={text}>
-      <span>{text}</span>
+    <h2 ref={ref} className={`tt tt-weld ${className}`} data-in={inV ? '1' : undefined} aria-label={text}>
+      {lines.map((ln, li) => (
+        <span className={`tt-weld__l tt-weld__l--${li}`} key={li} aria-hidden="true">
+          {ln.map((w, wi) => {
+            const i = n++;
+            const hot = li === 1 && wi === ln.length - 1;
+            return (
+              <span className="tt-weld__m" key={wi}>
+                <span className={`tt-weld__w${hot ? ' is-hot' : ''}`} style={{ '--i': i }}>{w}</span>
+              </span>
+            );
+          })}
+        </span>
+      ))}
     </h2>
   );
 }
 
 const ROT = [-6, 4, -3, 7, -5, 3];
+
 export function StickerTitle({ text, className = '' }) {
   const [ref, inV] = useInView();
   return (

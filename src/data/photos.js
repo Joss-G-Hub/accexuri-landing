@@ -23,6 +23,10 @@ export const PHOTOS = {
   discoNegro: 'https://xurisa.com/wp-content/uploads/2025/06/Mesa-de-trabajo-1-copia-2-1.png',
   aroMagnesio: 'https://xurisa.com/wp-content/uploads/2025/08/17289152270352421.jpg',
   ciguenal: 'https://xurisa.com/wp-content/uploads/2025/08/17302962465002546.jpg',
+  bateria: 'https://xurisa.com/wp-content/uploads/2025/08/17448489905527994.jpg',
+  bobinaBujia: 'https://xurisa.com/wp-content/uploads/2025/08/17353296572747054.jpg',
+  motorArranque: 'https://xurisa.com/wp-content/uploads/2025/08/17487004395077439.jpg',
+  cilindro: 'https://xurisa.com/wp-content/uploads/2025/08/17349638534532859.jpg',
   // productos de Xuri Racing (xurisa.com/xuri-racing) — foto con fondo blanco
   carburador: 'https://xurisa.com/wp-content/uploads/2025/08/17383456899645970.jpg',
   kitManija: 'https://xurisa.com/wp-content/uploads/2025/08/1704894594450502.jpg',

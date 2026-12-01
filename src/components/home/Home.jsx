@@ -81,6 +81,48 @@ function useRide(tachRef, readRef) {
   return active;
 }
 
+/* Velocidad: mientras más rápido bajas, más sube --v (0 a 1). La aguja del velocímetro
+   se dispara y aparecen líneas de velocidad en los bordes. */
+function useSpeed() {
+  useEffect(() => {
+    if (reduceMotion()) return undefined;
+    const root = document.documentElement;
+    let lastY = window.scrollY, lastT = performance.now(), v = 0, raf = 0;
+    const loop = (now) => {
+      const dy = Math.abs(window.scrollY - lastY);
+      const dt = Math.max(1, now - lastT);
+      lastY = window.scrollY; lastT = now;
+      const target = Math.min(1, (dy / dt) / 4); // 4 px/ms ≈ bajar muy rápido
+      v += (target - v) * (target > v ? 0.35 : 0.06); // sube rápido, baja suave
+      root.style.setProperty('--v', v.toFixed(3));
+      raf = v > 0.002 ? requestAnimationFrame(loop) : 0;
+      if (!raf) root.style.setProperty('--v', '0');
+    };
+    const onScroll = () => { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(loop); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  }, []);
+}
+
+/* Estela de faro: al cambiar de escena, una luz cruza la pantalla con el color de la escena
+   (de izquierda a derecha al bajar, al revés al subir). */
+const SWEEP_COLORS = ['#DDDE00', '#EA9334', '#74CECA'];
+function Sweep({ active }) {
+  const prev = useRef(active);
+  const [shot, setShot] = useState(null);
+  useEffect(() => {
+    if (prev.current === active) return undefined;
+    const dir = active > prev.current ? 1 : -1;
+    prev.current = active;
+    if (reduceMotion()) return undefined;
+    setShot({ k: Date.now(), dir, c: SWEEP_COLORS[active % 3] });
+    const t = setTimeout(() => setShot(null), 900);
+    return () => clearTimeout(t);
+  }, [active]);
+  if (!shot) return null;
+  return <div className="sweep" key={shot.k} data-dir={shot.dir} style={{ '--sc': shot.c }} aria-hidden="true"><i /><i /><i /></div>;
+}
+
 const LINE = 110; // línea de referencia: justo debajo de la barra de arriba
 // Lleva a la escena con ese id ('nosotros', 'productos'…). 'inicio' va arriba del todo.
 export function scrollToChapter(id, instant = false) {
@@ -306,17 +348,56 @@ function About() {
   );
 }
 
-/* Líneas: dos repuestos reales (aro de magnesio y cigüeñal, de Xuri Premium) con efecto 3D:
-   el aro gira como rueda, el cigüeñal flota; los dos se inclinan con el mouse y se iluminan
-   con el color de la línea elegida. Al cambiar de línea entran con un giro. */
-const PRODUCTS_LINE = [
-  { key: 'aroMagnesio', label: 'Aro de magnesio', kind: 'wheel' },
-  { key: 'ciguenal', label: 'Cigüeñal CG150', kind: 'crank' },
-];
+/* Líneas: escena fija que avanza con el scroll, como un video. Al bajar pasan
+   Estándar → PRO → XTREME; cada línea muestra dos repuestos reales distintos
+   (Xuri Premium / Racing). Las barras de abajo se llenan con el scroll y las
+   pestañas llevan a esa parte del recorrido. */
+const LINE_PRODUCTS = {
+  estandar: [
+    { key: 'bateria', label: 'Batería gel', kind: 'float' },
+    { key: 'bobinaBujia', label: 'Bobina de bujía', kind: 'float' },
+  ],
+  pro: [
+    { key: 'motorArranque', label: 'Motor de arranque', kind: 'float' },
+    { key: 'aroMagnesio', label: 'Aro de magnesio', kind: 'wheel' },
+  ],
+  xtreme: [
+    { key: 'ciguenal', label: 'Cigüeñal CG150', kind: 'crank' },
+    { key: 'cilindro', label: 'Cilindro 200NS', kind: 'float' },
+  ],
+};
+
 function Levels() {
   const d = HOME.levels;
   const [line, setLine] = useState(0);
+  const sec = useRef(null);
   const duo = useRef(null);
+
+  useEffect(() => {
+    const el = sec.current;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const room = r.height - window.innerHeight;
+      const p = room > 0 ? Math.min(1, Math.max(0, -r.top / room)) : 0;
+      for (let i = 0; i < 3; i += 1) el.style.setProperty(`--b${i}`, Math.min(1, Math.max(0, p * 3 - i)).toFixed(3));
+      setLine(Math.min(2, Math.floor(p * 3)));
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf); };
+  }, []);
+
+  const go = (i) => {
+    const r = sec.current.getBoundingClientRect();
+    const room = r.height - window.innerHeight;
+    const y = window.scrollY + r.top + room * (i / 3 + 0.06);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: y, behavior: reduce ? 'instant' : 'smooth' });
+  };
   const onMove = (e) => {
     const r = duo.current.getBoundingClientRect();
     duo.current.style.setProperty('--tx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
@@ -324,49 +405,86 @@ function Levels() {
   };
   const onLeave = () => { duo.current.style.setProperty('--tx', 0); duo.current.style.setProperty('--ty', 0); };
   const it = LINES.items[line];
+
   return (
-    <section className="ch ch-levels" data-progress data-line={it.key} data-chapter={d.label}>
-      <div className="ch-levels__ghost" aria-hidden="true">{it.name}</div>
-      <header className="ch-levels__head">
-        <ChromaTitle text={d.title} className="ch-h" />
-      </header>
-      <div className="ch-levels__stage">
-        <div className="ch-levels__duo" ref={duo} onPointerMove={onMove} onPointerLeave={onLeave}>
-          {PRODUCTS_LINE.map((pr) => (
-            <figure key={pr.key} className={`lp lp--${pr.kind}`}>
-              <span className="lp__glow" aria-hidden="true" />
-              <span className="lp__ring" aria-hidden="true" />
-              <span className="lp__in" key={`${pr.key}-${it.key}`}>
-                <Photo p={photo(pr.key)} alt={pr.label} className="lp__img" />
-              </span>
-              <figcaption>{pr.label} <b>{it.name}</b></figcaption>
-            </figure>
-          ))}
+    <section className="ch ch-levels" ref={sec} data-line={it.key} data-chapter={d.label}>
+      <div className="ch-levels__sticky">
+        <div className="ch-levels__ghost" aria-hidden="true" key={`g-${it.key}`}>{it.name}</div>
+        <header className="ch-levels__head">
+          <ChromaTitle text={d.title} className="ch-h" />
+          <p className="ch-levels__desc" key={`d-${it.key}`}>
+            <b>Línea {it.name}</b>
+            {it.text}
+          </p>
+        </header>
+        <div className="ch-levels__stage">
+          <div className="ch-levels__duo" ref={duo} onPointerMove={onMove} onPointerLeave={onLeave}>
+            {LINE_PRODUCTS[it.key].map((pr, i) => (
+              <figure key={`${it.key}-${pr.key}`} className={`lp lp--${pr.kind}`} style={{ '--d': `${i * 0.12}s` }}>
+                <span className="lp__glow" aria-hidden="true" />
+                <span className="lp__ring" aria-hidden="true" />
+                <span className="lp__in">
+                  <Photo p={photo(pr.key)} alt={pr.label} className="lp__img" />
+                </span>
+                <figcaption>{pr.label} <b>{it.name}</b></figcaption>
+              </figure>
+            ))}
+          </div>
+          <ul className="ch-levels__facts" key={`f-${it.key}`}>
+            {COMPARE.rows.filter((r) => r.type !== 'level').map((r, i) => (
+              <li key={r.label} style={{ '--i': i }}><small>{r.label}</small><b>{r.values[line]}</b></li>
+            ))}
+          </ul>
         </div>
-        <ul className="ch-levels__facts" key={`f-${it.key}`}>
-          {COMPARE.rows.filter((r) => r.type !== 'level').map((r, i) => (
-            <li key={r.label} style={{ '--i': i }}><small>{r.label}</small><b>{r.values[line]}</b></li>
-          ))}
-        </ul>
-      </div>
-      <div className="ch-levels__pick">
-        <div className="ch-levels__tabs" role="tablist" aria-label="Líneas de producto">
-          {LINES.items.map((l, i) => (
-            <button key={l.key} type="button" role="tab" aria-selected={i === line} data-k={l.key} onClick={() => setLine(i)}>
-              {l.name}
-            </button>
-          ))}
+        <div className="ch-levels__pick">
+          <div className="ch-levels__tabs" role="tablist" aria-label="Líneas de producto">
+            {LINES.items.map((l, i) => (
+              <button key={l.key} type="button" role="tab" aria-selected={i === line} data-k={l.key} onClick={() => go(i)}>
+                {l.name}
+              </button>
+            ))}
+          </div>
+          <dl className="ch-levels__meter">
+            {COMPARE.rows.filter((r) => r.type === 'level').map((r) => (
+              <div key={r.label}>
+                <dt>{r.label}</dt>
+                <dd style={{ '--v': r.values[line] }} aria-label={`${r.values[line]} de 3`}><i /><i /><i /></dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        <dl className="ch-levels__meter">
-          {COMPARE.rows.filter((r) => r.type === 'level').map((r) => (
-            <div key={r.label}>
-              <dt>{r.label}</dt>
-              <dd style={{ '--v': r.values[line] }} aria-label={`${r.values[line]} de 3`}><i /><i /><i /></dd>
-            </div>
-          ))}
-        </dl>
+        <div className="ch-levels__bars" aria-hidden="true">
+          {LINES.items.map((l, i) => <span key={l.key} data-k={l.key}><i style={{ transform: `scaleX(var(--b${i}, 0))` }} /></span>)}
+          <small>Sigue bajando</small>
+        </div>
       </div>
     </section>
+  );
+}
+
+/* Ficha de producto: se abre al tocar un repuesto de la vitrina */
+function ProductCard({ it, onClose }) {
+  const box = useRef(null);
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    box.current?.querySelector('button')?.focus();
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  const racing = it.line.includes('Racing');
+  return (
+    <div className="pcard" role="dialog" aria-modal="true" aria-label={it.title} onClick={onClose}>
+      <div className={`pcard__box${racing ? ' is-racing' : ''}`} ref={box} onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="pcard__x" onClick={onClose} aria-label="Cerrar">×</button>
+        <div className="pcard__img"><Photo p={it.photo} alt={it.title} /></div>
+        <div className="pcard__txt">
+          <small>{it.line}</small>
+          <h3>{it.title}</h3>
+          <p>{it.text}</p>
+          <a className="btn btn--neon" href={to('contacto')} onClick={onClose}>Lo quiero →</a>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -374,6 +492,7 @@ function Levels() {
 function ProductsScene() {
   const d = HOME.products;
   const items = PRODUCTS.items;
+  const [pick, setPick] = useState(null);
   return (
     <section className="ch ch-products" data-pin data-chapter={d.label}>
       <div className="ch-products__sticky">
@@ -384,7 +503,9 @@ function ProductsScene() {
           <div className="ring__spin">
             {items.map((it, i) => (
               <figure className="ring__item" key={it.title} style={{ '--i': i }}>
-                <Photo p={it.photo} alt={it.title} />
+                <button type="button" className="ring__btn" onClick={() => setPick(it)} aria-label={`Ver ficha: ${it.title}`}>
+                  <Photo p={it.photo} alt={it.title} />
+                </button>
                 <figcaption><b>{it.title}</b><small>{it.line}</small></figcaption>
               </figure>
             ))}
@@ -392,6 +513,7 @@ function ProductsScene() {
           <span className="ring__floor" aria-hidden="true" />
         </div>
       </div>
+      {pick && <ProductCard it={pick} onClose={() => setPick(null)} />}
     </section>
   );
 }
@@ -460,6 +582,30 @@ function Finale() {
 /* Rider */
 function RiderDay() {
   const d = HOME.rider;
+  const strip = useRef(null);
+  // Vitrina: el producto que pasa por el centro crece, se ve a color y con luz neón;
+  // los demás quedan pequeños y en gris. --c = cercanía al centro (0 lejos, 1 centro).
+  useEffect(() => {
+    const ul = strip.current;
+    if (!ul) return undefined;
+    let raf = 0;
+    let on = false;
+    const tick = () => {
+      const mid = window.innerWidth / 2;
+      for (const li of ul.children) {
+        const r = li.getBoundingClientRect();
+        const c = Math.max(0, 1 - Math.abs(r.left + r.width / 2 - mid) / Math.max(mid * 0.6, r.width * 1.1));
+        li.style.setProperty('--c', c.toFixed(3));
+      }
+      raf = on ? requestAnimationFrame(tick) : 0;
+    };
+    const io = new IntersectionObserver(([e]) => {
+      on = e.isIntersecting;
+      if (on && !raf) raf = requestAnimationFrame(tick);
+    });
+    io.observe(ul);
+    return () => { io.disconnect(); on = false; cancelAnimationFrame(raf); };
+  }, []);
   return (
     <section className="ch ch-rider" data-progress data-chapter={d.label}>
       <h2 className="ch-rider__title" style={{ '--photo': `url(${new URL(d.photo, document.baseURI).href})` }}>
@@ -467,7 +613,7 @@ function RiderDay() {
       </h2>
       <div className="ch-rider__strip" aria-label="Equipamiento rider">
         {/* la lista va dos veces para que la franja corra sin fin */}
-        <ul>
+        <ul ref={strip}>
           {[...d.items, ...d.items].map((it, i) => (
             <li key={i} aria-hidden={i >= d.items.length ? 'true' : undefined}>
               <img src={it.src} alt="" loading="lazy" />
@@ -558,6 +704,7 @@ export default function Home({ target }) {
   const tachRef = useRef(null);
   const readRef = useRef(null);
   const active = useRide(tachRef, readRef);
+  useSpeed();
   const [asphalt] = useState(makeAsphalt);
   // "lit": la portada empieza su animación cuando termina la intro del faro.
   const [lit, setLit] = useState(() => !(target === 'inicio' && introPending()));
@@ -577,6 +724,8 @@ export default function Home({ target }) {
     <div className={`home${lit ? ' is-lit' : ''}`} style={{ '--asphalt': `url(${asphalt})` }}>
       {introOn && <HeadlightIntro onLit={() => setLit(true)} onDone={() => setIntroOn(false)} />}
       <ChapterBar active={active} />
+      <Sweep active={active} />
+      <div className="speedfx" aria-hidden="true" />
       <Tacho active={active} tachRef={tachRef} readRef={readRef} />
       <Street />
       <Gate c={HOME.about} n={1} />

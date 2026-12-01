@@ -50,15 +50,15 @@ export const LINES = {
 // Todas recortadas sin fondo (las de fondo blanco se recortaron al optimizarlas).
 export const PRODUCTS = {
   items: [
-    { photo: photo('discoDorado'), title: 'Disco de freno', line: 'Xuri Premium' },
-    { photo: photo('carburador'), title: 'Carburador PWK 28', line: 'Xuri Racing' },
-    { photo: photo('cabezote'), title: 'Cabezote CG', line: 'Xuri Premium' },
-    { photo: photo('kitManija'), title: 'Kit manija CG250', line: 'Xuri Racing' },
-    { photo: photo('bobinaCampo'), title: 'Bobina de campo', line: 'Xuri Premium' },
-    { photo: photo('cdi'), title: 'CDI Performance', line: 'Xuri Racing' },
-    { photo: photo('barraLeva'), title: 'Barra de levas', line: 'Xuri Premium' },
-    { photo: photo('amortiguador'), title: 'Amortiguador', line: 'Xuri Racing' },
-    { photo: photo('discoNegro'), title: 'Disco ondulado', line: 'Xuri Premium' },
+    { photo: photo('discoDorado'), title: 'Disco de freno', line: 'Xuri Premium', text: 'Frenado firme y parejo para el día a día en la ciudad.' },
+    { photo: photo('carburador'), title: 'Carburador PWK 28', line: 'Xuri Racing', text: 'Mezcla precisa para una respuesta rápida del acelerador.' },
+    { photo: photo('cabezote'), title: 'Cabezote CG', line: 'Xuri Premium', text: 'Pieza clave del motor para motos tipo CG.' },
+    { photo: photo('kitManija'), title: 'Kit manija CG250', line: 'Xuri Racing', text: 'Manijas de control con acabado deportivo.' },
+    { photo: photo('bobinaCampo'), title: 'Bobina de campo', line: 'Xuri Premium', text: 'Genera la corriente que alimenta el encendido y las luces.' },
+    { photo: photo('cdi'), title: 'CDI Performance', line: 'Xuri Racing', text: 'Controla el encendido para una chispa más eficiente.' },
+    { photo: photo('barraLeva'), title: 'Barra de levas', line: 'Xuri Premium', text: 'Sincroniza la apertura de válvulas para un motor parejo.' },
+    { photo: photo('amortiguador'), title: 'Amortiguador', line: 'Xuri Racing', text: 'Absorbe los baches para una conducción más estable.' },
+    { photo: photo('discoNegro'), title: 'Disco ondulado', line: 'Xuri Premium', text: 'Diseño ondulado que ayuda a disipar el calor al frenar.' },
   ],
 };
 
