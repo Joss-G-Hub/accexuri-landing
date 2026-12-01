@@ -36,10 +36,6 @@ En toda la página:
 
 Todo el movimiento está hecho sin librerías (CSS y canvas) y pensado para que el scroll vaya fluido: las escenas que no se ven pausan sus animaciones. Si el sistema tiene activado "reducir movimiento", la página se muestra quieta y completa.
 
-## Buscadores y vista previa al compartir
-
-`index.html` tiene el título, la descripción, la imagen para compartir por WhatsApp o Facebook y los datos de la marca para Google. Junto con `public/robots.txt` y `public/sitemap.xml`, usan la dirección **accexuri.com**; si la página se publica en otro dominio, hay que cambiarla en esos tres archivos.
-
 ## Estructura
 
 ```
