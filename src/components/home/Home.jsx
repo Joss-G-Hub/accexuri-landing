@@ -592,6 +592,7 @@ function Finale() {
 function RiderDay() {
   const d = HOME.rider;
   const strip = useRef(null);
+  const pin = useRef(null);
   // Vitrina: el producto que pasa por el centro crece, se ve a color y con luz neón;
   // los demás quedan pequeños y en gris. --c = cercanía al centro (0 lejos, 1 centro).
   useEffect(() => {
@@ -602,6 +603,10 @@ function RiderDay() {
     let on = false;
     const tick = () => {
       raf = 0;
+      // avance de la vuelta: 0 al fijarse la franja, 1 al soltarse
+      const pr = pin.current.getBoundingClientRect();
+      const room = pr.height - window.innerHeight;
+      setVar(pin.current, '--q', room > 0 ? Math.min(1, Math.max(0, -pr.top / room)).toFixed(4) : '0');
       const mid = window.innerWidth / 2;
       for (const li of ul.children) {
         const r = li.getBoundingClientRect();
@@ -612,7 +617,7 @@ function RiderDay() {
     };
     const onScroll = () => { if (on && !raf) raf = requestAnimationFrame(tick); };
     const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; onScroll(); });
-    io.observe(ul);
+    io.observe(pin.current);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => { io.disconnect(); on = false; cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
@@ -622,6 +627,9 @@ function RiderDay() {
       <h2 className="ch-rider__title" style={{ '--photo': `url(${new URL(d.photo, document.baseURI).href})` }}>
         {d.title.map((l, i) => <span key={i}>{l}</span>)}
       </h2>
+      {/* la franja se queda fija un rato mientras bajas y los productos dan la vuelta completa */}
+      <div className="ch-rider__pin" ref={pin}>
+      <div className="ch-rider__stick">
       <div className="ch-rider__strip" aria-label="Equipamiento rider">
         {/* la lista va dos veces para que la franja corra sin fin */}
         <ul ref={strip}>
@@ -632,6 +640,8 @@ function RiderDay() {
             </li>
           ))}
         </ul>
+      </div>
+      </div>
       </div>
     </section>
   );
