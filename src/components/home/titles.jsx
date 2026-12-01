@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
   Títulos de cada escena. Cada uno tiene su propio estilo y su propia entrada,
   para que ninguno se repita:
     MarkerTitle   → Nosotros: palabras que suben + marcador neón que subraya "quién eres."
-    ChromaTitle   → Líneas: tres sombras (lima, naranja, turquesa) que se separan y se juntan
+    ChromaTitle   → Líneas: entra en diagonal y debajo crecen tres barras (lima, naranja, turquesa)
     WeldTitle     → Productos: las palabras suben como pistones, "ciudad" brilla en neón
                     y las dos líneas se separan al bajar (con --p de la escena fija)
     StickerTitle  → Comunidad: palabras como stickers que se estampan

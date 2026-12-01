@@ -400,21 +400,30 @@
 .lp + .lp::before { content: ''; position: absolute; left: -12px; top: 15%; bottom: 15%; width: 2px; background: var(--lc); transform: skewX(-35deg); opacity: .6; }
 .lp__glow { position: absolute; width: 78%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--lc) 45%, transparent), transparent); transition: background .5s; }
 .lp__ring { position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--lc); opacity: .5; transform: rotateX(70deg) translateY(36%); box-shadow: 0 0 30px var(--lc); transition: border-color .5s, box-shadow .5s; }
-.lp__in { position: relative; display: block; width: 82%; animation: lp-in .9s cubic-bezier(.2, .9, .3, 1.1) var(--d, 0s) both; transform-style: preserve-3d; }
+.lp { perspective: 1100px; }
+.lp__in { position: relative; display: block; width: 82%; animation: lp-in .9s cubic-bezier(.2, .9, .3, 1.1) var(--d, 0s) both, lp-float 5s ease-in-out 1s infinite alternate; transform-style: preserve-3d; }
 @keyframes lp-in { from { opacity: 0; transform: rotateY(-120deg) scale(.6); } }
-.lp__img { width: 100%; height: auto; max-height: 52vh; object-fit: contain; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .7)) drop-shadow(0 0 18px color-mix(in srgb, var(--lc) 35%, transparent)); transition: transform .4s ease-out; }
-/* aro: gira como rueda y se inclina con el mouse / scroll */
-.lp--wheel .lp__img { transform: rotateY(calc(var(--tx) * 40deg - 18deg)) rotateX(calc(var(--ty) * -25deg)); }
-.lp--wheel .lp__in > img { animation: lp-spin 9s linear infinite; }
-@keyframes lp-spin { to { rotate: 360deg; } }
-/* cigüeñal: flota y gira despacio sobre su eje */
-.lp--crank .lp__in, .lp--float .lp__in { animation: lp-in .9s cubic-bezier(.2, .9, .3, 1.1) var(--d, 0s) both, lp-float 5s ease-in-out 1s infinite alternate; }
-.lp--float .lp__img { transform: rotateY(calc(var(--tx) * 40deg)) rotateX(calc(var(--ty) * -25deg)); }
-.lp--crank .lp__img { transform: rotateY(calc(var(--tx) * 50deg + (var(--p, .5) - .5) * 60deg)) rotateX(calc(var(--ty) * -25deg)) rotateZ(-8deg); }
 @keyframes lp-float { to { translate: 0 -16px; } }
+/* Giro 3D: la pieza se balancea sola de lado a lado y además sigue al mouse (--tx/--ty) */
+.lp__rot {
+  position: relative; display: block; transform-style: preserve-3d;
+  rotate: x calc(var(--ty, 0) * -22deg);
+  animation: lp-sway 7s ease-in-out var(--d, 0s) infinite alternate;
+}
+.lp:nth-child(2) .lp__rot { animation-delay: -3.5s; }
+@keyframes lp-sway {
+  from { transform: rotateY(calc(-32deg + var(--tx, 0) * 40deg)) rotateX(6deg); }
+  to { transform: rotateY(calc(32deg + var(--tx, 0) * 40deg)) rotateX(-4deg); }
+}
+.lp__img { display: block; width: 100%; height: auto; max-height: 52vh; object-fit: contain; position: relative; transform: translateZ(8px); }
+.lp__rot > .lp__img:last-child { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--lc) 30%, transparent)); }
+.lp__layer { position: absolute; inset: 0; transform: translateZ(calc(var(--z) * -5px)); filter: brightness(.28) saturate(.6); }
+.lp__layer:first-child { filter: brightness(.15) drop-shadow(0 30px 30px rgba(0, 0, 0, .75)); }
+.lp--wheel .lp__rot { animation-name: lp-wheel; animation-duration: 10s; animation-timing-function: linear; animation-direction: normal; }
+@keyframes lp-wheel { from { transform: rotateY(calc(-20deg + var(--tx, 0) * 40deg)) rotateZ(0deg); } to { transform: rotateY(calc(-20deg + var(--tx, 0) * 40deg)) rotateZ(360deg); } }
 .lp figcaption { position: absolute; left: 50%; bottom: 2%; translate: -50% 0; white-space: nowrap; font-family: var(--f-display); font-weight: 800; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #fff; }
 .lp figcaption b { color: var(--lc); }
-@media (prefers-reduced-motion: reduce) { .lp--wheel .lp__in > img, .lp--crank .lp__in, .lp--float .lp__in, .lp__in, .ch-levels__ghost, .ch-levels__desc { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lp__rot, .lp__in, .ch-levels__ghost, .ch-levels__desc { animation: none; } .lp__rot { transform: rotateY(-18deg); } }
 /* datos de la línea: entran uno por uno al cambiar */
 .ch-levels__facts { grid-column: 1; grid-row: 1; list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .ch-levels__facts li {
@@ -694,6 +703,15 @@
 .tt-chroma[data-in] { --sep: 4px; clip-path: polygon(0 0, 120% 0, 100% 100%, -20% 100%); }
 .tt-chroma span { color: #fff; text-shadow: calc(var(--sep) * -1) 0 0 rgba(221, 222, 0, .9), var(--sep) calc(var(--sep) * .4) 0 rgba(234, 147, 52, .9), 0 calc(var(--sep) * -.6) 0 rgba(116, 206, 202, .9); }
 .tt-chroma:hover { --sep: 14px; }
+/* Líneas: título blanco limpio con tres barras debajo, una por línea (Estándar, PRO, XTREME) */
+.ch-levels__head .tt-chroma span { text-shadow: none; }
+.ch-levels__head .tt-chroma { position: relative; padding-bottom: 16px; }
+.ch-levels__head .tt-chroma::after {
+  content: ''; position: absolute; left: 0; bottom: 0; width: 200px; height: 7px;
+  background: linear-gradient(90deg, var(--neon) 0 60px, transparent 60px 70px, var(--naranja) 70px 130px, transparent 130px 140px, var(--turquesa) 140px 200px);
+  transform: scaleX(0); transform-origin: left; transition: transform .8s cubic-bezier(.2, .9, .3, 1) .5s;
+}
+.ch-levels__head .tt-chroma[data-in]::after { transform: scaleX(1); }
 
 /* Productos — soldadura: una chispa recorre el título y deja el texto forjado */
 .tt-weld { position: relative; width: fit-content; max-width: none !important; }

@@ -360,6 +360,7 @@ function About() {
    Estándar → PRO → XTREME; cada línea muestra dos repuestos reales distintos
    (Xuri Premium / Racing). Las barras de abajo se llenan con el scroll y las
    pestañas llevan a esa parte del recorrido. */
+const DEPTH = [6, 5, 4, 3, 2, 1];
 const LINE_PRODUCTS = {
   estandar: [
     { key: 'bateria', label: 'Batería gel', kind: 'float' },
@@ -433,7 +434,14 @@ function Levels() {
                 <span className="lp__glow" aria-hidden="true" />
                 <span className="lp__ring" aria-hidden="true" />
                 <span className="lp__in">
-                  <Photo p={photo(pr.key)} alt={pr.label} className="lp__img" />
+                  {/* efecto 3D: varias copias de la foto, cada una un poco más atrás y más oscura,
+                      forman el "grosor" de la pieza cuando gira */}
+                  <span className="lp__rot">
+                    {DEPTH.map((z) => (
+                      <Photo key={z} p={photo(pr.key)} className="lp__img lp__layer" style={{ '--z': z }} aria-hidden="true" />
+                    ))}
+                    <Photo p={photo(pr.key)} alt={pr.label} className="lp__img" />
+                  </span>
                 </span>
                 <figcaption>{pr.label} <b>{it.name}</b></figcaption>
               </figure>
