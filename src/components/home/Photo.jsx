@@ -11,5 +11,5 @@ export default function Photo({ p, alt = '', className, onMissing, ...rest }) {
     img.hidden = true;
     onMissing?.(img);
   };
-  return <img src={p.src} alt={alt} className={className} loading="lazy" onError={onError} {...rest} />;
+  return <img src={p.src} alt={alt} className={className} loading="lazy" decoding="async" onError={onError} {...rest} />;
 }

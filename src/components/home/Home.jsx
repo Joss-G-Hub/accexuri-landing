@@ -12,10 +12,10 @@ import './home.css';
 /*
   Accexuri — una sola experiencia que se recorre bajando (sin páginas ni pestañas).
   Siete escenas, cada una con una forma distinta para no repetir bloques:
-    01 La calle    → luces de la ciudad que forman la X en 3D y se reflejan en el asfalto mojado
+    01 La calle    → X gigante como ventana: la escena a color dentro de la X, en gris afuera
     02 Nosotros    → manifiesto que se ilumina con el scroll + productos en espejos retrovisores
-    03 Líneas      → manubrio 3D (WebGL) que cambia de color por línea + comparación
-    04 Productos   → vitrina 3D giratoria de empaques + película horizontal con fotos de producto
+    03 Líneas      → aro de magnesio y cigüeñal reales que giran y toman el color de la línea
+    04 Productos   → vitrina 3D giratoria de repuestos Xuri + película horizontal con fotos
     05 Rider       → titular relleno de foto + franja diagonal de equipamiento
     06 Comunidad   → fondo neón, eventos del grupo (bloque de blog)
     07 Contacto    → letrero de la X en 3D que se enciende + formulario

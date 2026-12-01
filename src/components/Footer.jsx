@@ -1,29 +1,16 @@
-import { NAV, CONTACT } from '../data/content.js';
-import { to } from '../lib/router.js';
+import { CONTACT, WHATSAPP } from '../data/content.js';
 
+// Cierre de la página como los créditos de un video: una sola línea, sin columnas de enlaces.
 export default function Footer() {
+  const wa = `https://wa.me/${WHATSAPP.number}?text=${encodeURIComponent(WHATSAPP.message)}`;
   return (
     <footer className="footer">
-      <div className="footer__band" aria-hidden="true">accessories world</div>
-      <div className="container footer__grid">
-        <div>
-          <img src="marca/logo-accexuri-negativo.svg" alt="Accexuri" width="200" height="22" />
-          <p className="footer__claim">Diseño con actitud, precios justos y productos hechos para la calle.</p>
-        </div>
-        <nav aria-label="Pie de página">
-          <ul>
-            <li><a href={to('inicio')}>Inicio</a></li>
-            {NAV.map((n) => <li key={n.id}><a href={to(n.id)}>{n.label}</a></li>)}
-          </ul>
-        </nav>
-        <ul className="footer__contact">
-          <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
-          <li><a href={CONTACT.phoneHref}>{CONTACT.phone}</a></li>
-          <li>{CONTACT.country}</li>
-        </ul>
-      </div>
-      <div className="container footer__legal">
-        <p>© 2026 Accexuri. Una marca de Xuri Group.</p>
+      <div className="footer__row">
+        <img src="marca/logo-accexuri-negativo.svg" alt="Accexuri" width="120" height="14" loading="lazy" />
+        <a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp {CONTACT.phone}</a>
+        <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+        <span>{CONTACT.country}</span>
+        <span className="footer__legal">© 2026 Accexuri · Una marca de Xuri Group</span>
       </div>
     </footer>
   );
