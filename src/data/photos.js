@@ -21,6 +21,8 @@ export const PHOTOS = {
   bobinaCampo: 'https://xurisa.com/wp-content/uploads/2025/06/BOBINA-DE-CAMPO-1-2048x1376.png',
   barraLeva: 'https://xurisa.com/wp-content/uploads/2025/09/BARRA-LEVA.png',
   discoNegro: 'https://xurisa.com/wp-content/uploads/2025/06/Mesa-de-trabajo-1-copia-2-1.png',
+  aroMagnesio: 'https://xurisa.com/wp-content/uploads/2025/08/17289152270352421.jpg',
+  ciguenal: 'https://xurisa.com/wp-content/uploads/2025/08/17302962465002546.jpg',
   // productos de Xuri Racing (xurisa.com/xuri-racing) — foto con fondo blanco
   carburador: 'https://xurisa.com/wp-content/uploads/2025/08/17383456899645970.jpg',
   kitManija: 'https://xurisa.com/wp-content/uploads/2025/08/1704894594450502.jpg',

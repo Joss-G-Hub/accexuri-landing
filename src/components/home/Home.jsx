@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { HOME, LINES, CONTACT, WHATSAPP, ABOUT, COMPARE, PRODUCTS } from '../../data/content.js';
+import { photo } from '../../data/photos.js';
 import { to } from '../../lib/router.js';
 import ContactForm from './ContactForm.jsx';
-import { startDisc } from './disc3d.js';
 import Photo from './Photo.jsx';
 import { MarkerTitle, ChromaTitle, WeldTitle, StickerTitle, SlideTitle } from './titles.jsx';
 import HeadlightIntro, { introPending } from './HeadlightIntro.jsx';
@@ -306,39 +306,43 @@ function About() {
   );
 }
 
-/* Líneas: disco de freno en 3D (WebGL). Su centro toma el color de la línea elegida;
-   gira solo, se inclina arrastrando y avanza con el scroll. */
-const LINE_RGB = { estandar: [0.867, 0.871, 0], pro: [0.918, 0.576, 0.204], xtreme: [0.455, 0.808, 0.792] };
+/* Líneas: dos repuestos reales (aro de magnesio y cigüeñal, de Xuri Premium) con efecto 3D:
+   el aro gira como rueda, el cigüeñal flota; los dos se inclinan con el mouse y se iluminan
+   con el color de la línea elegida. Al cambiar de línea entran con un giro. */
+const PRODUCTS_LINE = [
+  { key: 'aroMagnesio', label: 'Aro de magnesio', kind: 'wheel' },
+  { key: 'ciguenal', label: 'Cigüeñal CG150', kind: 'crank' },
+];
 function Levels() {
   const d = HOME.levels;
   const [line, setLine] = useState(0);
-  const sec = useRef(null);
-  const cv = useRef(null);
-  const lineRef = useRef(0);
-  const [has3d, setHas3d] = useState(true);
-  lineRef.current = line;
-  useEffect(() => {
-    const keys = LINES.items.map((x) => x.key);
-    const stop = startDisc(cv.current, {
-      reduce: reduceMotion(),
-      getColor: () => LINE_RGB[keys[lineRef.current]],
-      getProgress: () => { if (!sec.current) return 0; const r = sec.current.getBoundingClientRect(); const vh = window.innerHeight; return Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))); },
-    });
-    if (!stop) setHas3d(false);
-    return () => stop && stop();
-  }, []);
+  const duo = useRef(null);
+  const onMove = (e) => {
+    const r = duo.current.getBoundingClientRect();
+    duo.current.style.setProperty('--tx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    duo.current.style.setProperty('--ty', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  };
+  const onLeave = () => { duo.current.style.setProperty('--tx', 0); duo.current.style.setProperty('--ty', 0); };
   const it = LINES.items[line];
   return (
-    <section className="ch ch-levels" ref={sec} data-line={it.key} data-chapter={d.label}>
+    <section className="ch ch-levels" data-progress data-line={it.key} data-chapter={d.label}>
       <div className="ch-levels__ghost" aria-hidden="true">{it.name}</div>
       <header className="ch-levels__head">
         <ChromaTitle text={d.title} className="ch-h" />
       </header>
       <div className="ch-levels__stage">
-        {has3d
-          ? <canvas ref={cv} className="ch-levels__canvas" role="img" aria-label={`Disco de freno con el color de la línea ${it.name}`} />
-          : <img className="ch-levels__fallback" src={LINES.image} alt="Las tres líneas de Accexuri" />}
-        {has3d && <span className="ch-levels__hint" aria-hidden="true">Arrastra para girar</span>}
+        <div className="ch-levels__duo" ref={duo} onPointerMove={onMove} onPointerLeave={onLeave}>
+          {PRODUCTS_LINE.map((pr) => (
+            <figure key={pr.key} className={`lp lp--${pr.kind}`}>
+              <span className="lp__glow" aria-hidden="true" />
+              <span className="lp__ring" aria-hidden="true" />
+              <span className="lp__in" key={`${pr.key}-${it.key}`}>
+                <Photo p={photo(pr.key)} alt={pr.label} className="lp__img" />
+              </span>
+              <figcaption>{pr.label} <b>{it.name}</b></figcaption>
+            </figure>
+          ))}
+        </div>
         <ul className="ch-levels__facts" key={`f-${it.key}`}>
           {COMPARE.rows.filter((r) => r.type !== 'level').map((r, i) => (
             <li key={r.label} style={{ '--i': i }}><small>{r.label}</small><b>{r.values[line]}</b></li>
