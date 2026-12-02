@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { HOME, LINES, CONTACT, WHATSAPP, ABOUT, COMPARE, PRODUCTS } from '../../data/content.js';
 import { photo } from '../../data/photos.js';
 import { to } from '../../lib/router.js';
-import { setVar } from '../../lib/motion.js';
+import { setVar, pinProgress } from '../../lib/motion.js';
 import ContactForm from './ContactForm.jsx';
 import Photo from './Photo.jsx';
 import { MarkerTitle, ChromaTitle, WeldTitle, StickerTitle, SlideTitle } from './titles.jsx';
@@ -388,9 +389,7 @@ function Levels() {
     let raf = 0;
     const update = () => {
       raf = 0;
-      const r = el.getBoundingClientRect();
-      const room = r.height - window.innerHeight;
-      const p = room > 0 ? Math.min(1, Math.max(0, -r.top / room)) : 0;
+      const p = pinProgress(el);
       for (let i = 0; i < 3; i += 1) setVar(bars.current, `--b${i}`, Math.min(1, Math.max(0, p * 3 - i)).toFixed(3));
       setLine(Math.min(2, Math.floor(p * 3)));
     };
@@ -403,8 +402,10 @@ function Levels() {
 
   const go = (i) => {
     const r = sec.current.getBoundingClientRect();
-    const room = r.height - window.innerHeight;
-    const y = window.scrollY + r.top + room * (i / 3 + 0.06);
+    const cs = getComputedStyle(sec.current);
+    const pt = parseFloat(cs.paddingTop) || 0;
+    const room = r.height - pt - (parseFloat(cs.paddingBottom) || 0) - window.innerHeight;
+    const y = window.scrollY + r.top + pt + room * (i / 3 + 0.06);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: y, behavior: reduce ? 'instant' : 'smooth' });
   };
@@ -482,17 +483,36 @@ function Levels() {
 /* Ficha de producto: se abre al tocar un repuesto de la vitrina */
 function ProductCard({ it, onClose }) {
   const box = useRef(null);
+  // Se cierra sola a los 3 segundos (o antes con la X, Esc o tocando afuera).
+  // Mientras está abierta la página no se mueve: ni rueda, ni touch, ni teclas de avance.
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    const t = setTimeout(onClose, 3000);
+    const block = (e) => { if (!box.current?.contains(e.target) || e.type !== 'touchmove') e.preventDefault(); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      else if ([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) e.preventDefault();
+    };
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = 'hidden';
+    window.addEventListener('wheel', block, { passive: false });
+    window.addEventListener('touchmove', block, { passive: false });
     window.addEventListener('keydown', onKey);
     box.current?.querySelector('button')?.focus();
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      clearTimeout(t);
+      root.style.overflow = prev;
+      window.removeEventListener('wheel', block);
+      window.removeEventListener('touchmove', block);
+      window.removeEventListener('keydown', onKey);
+    };
   }, [onClose]);
   const racing = it.line.includes('Racing');
   return (
     <div className="pcard" role="dialog" aria-modal="true" aria-label={it.title} onClick={onClose}>
       <div className={`pcard__box${racing ? ' is-racing' : ''}`} ref={box} onClick={(e) => e.stopPropagation()}>
         <button type="button" className="pcard__x" onClick={onClose} aria-label="Cerrar">×</button>
+        <span className="pcard__timer" aria-hidden="true" />
         <div className="pcard__img"><Photo p={it.photo} alt={it.title} /></div>
         <div className="pcard__txt">
           <small>{it.line}</small>
@@ -510,6 +530,7 @@ function ProductsScene() {
   const d = HOME.products;
   const items = PRODUCTS.items;
   const [pick, setPick] = useState(null);
+  const close = useCallback(() => setPick(null), []);
   return (
     <section className="ch ch-products" data-pin data-chapter={d.label}>
       <div className="ch-products__sticky">
@@ -530,7 +551,8 @@ function ProductsScene() {
           <span className="ring__floor" aria-hidden="true" />
         </div>
       </div>
-      {pick && <ProductCard it={pick} onClose={() => setPick(null)} />}
+      {/* la ficha se dibuja fuera de la escena (en <body>) para que el fundido de la escena no la opaque */}
+      {pick && createPortal(<ProductCard it={pick} onClose={close} />, document.body)}
     </section>
   );
 }
@@ -612,9 +634,7 @@ function RiderDay() {
     const tick = () => {
       raf = 0;
       // avance de la vuelta: 0 al fijarse la franja, 1 al soltarse
-      const pr = pin.current.getBoundingClientRect();
-      const room = pr.height - window.innerHeight;
-      setVar(pin.current, '--q', room > 0 ? Math.min(1, Math.max(0, -pr.top / room)).toFixed(4) : '0');
+      setVar(pin.current, '--q', pinProgress(pin.current).toFixed(4));
       const mid = window.innerWidth / 2;
       for (const li of ul.children) {
         const r = li.getBoundingClientRect();

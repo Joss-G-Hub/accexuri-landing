@@ -76,6 +76,17 @@ export function setVar(el, name, value) {
   el.style.setProperty(name, v);
 }
 
+// Avance (0 a 1) de una escena fija: cuenta solo el tramo en que su contenido está pegado
+// a la pantalla, sin el margen de arriba y abajo que se usa para el fundido entre partes.
+export function pinProgress(el) {
+  const r = el.getBoundingClientRect();
+  const cs = getComputedStyle(el);
+  const pt = parseFloat(cs.paddingTop) || 0;
+  const pb = parseFloat(cs.paddingBottom) || 0;
+  const room = r.height - pt - pb - window.innerHeight;
+  return room > 0 ? Math.min(1, Math.max(0, -(r.top + pt) / room)) : 0;
+}
+
 export function useMotion(key) {
   useEffect(() => {
     const root = document.documentElement;
@@ -130,8 +141,8 @@ export function useMotion(key) {
       }
       for (const el of pins) {
         const r = el.getBoundingClientRect();
-        const room = r.height - vh;
-        setVar(el, '--p', room > 0 ? clamp(-r.top / room).toFixed(4) : '0');
+        if (r.bottom < -100 || r.top > vh + 100) continue;
+        setVar(el, '--p', pinProgress(el).toFixed(4));
       }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
