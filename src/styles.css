@@ -293,3 +293,50 @@ body.no-scroll .totop { display: none; }
 @keyframes hb-x { 0%, 30% { opacity: 0; transform: scale(.6); } 45% { opacity: 1; transform: scale(1.05); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.3); } }
 @media (prefers-reduced-motion: reduce) { .hb { animation: none; } .hb img { animation: hb-x 1.5s steps(1) forwards; } }
 
+/* ---------- Modo cine ---------- */
+.cine-fab {
+  position: fixed; right: 84px; bottom: 22px; z-index: 40; height: 50px; padding: 0 18px; display: flex; align-items: center; gap: 8px;
+  border: 2px solid rgba(255, 255, 255, .5); background: rgba(10, 10, 12, .7); color: #fff; cursor: pointer; backdrop-filter: blur(6px);
+  font-family: var(--f-display); font-weight: 800; font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+}
+.cine-fab { opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity .25s, transform .25s, border-color .2s; }
+.cine-fab.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.cine-fab span { color: var(--neon); }
+.cine-fab:hover { border-color: var(--neon); }
+.ch-cine { /* sello redondo de la portada */
+  position: absolute; right: 7%; bottom: 12%; z-index: 5; width: 130px; height: 130px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; background: rgba(0, 0, 0, .35); backdrop-filter: blur(3px);
+  opacity: calc(1 - var(--p, 0) * 3.5); animation: cine-in .8s cubic-bezier(.2, 1.3, .4, 1) 2.6s both;
+}
+.ch-cine svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: cine-spin 12s linear infinite; }
+.ch-cine text { fill: #fff; font: 800 9.5px var(--f-display); letter-spacing: .2em; }
+.ch-cine span { position: relative; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; padding-left: 4px;
+  background: var(--neon); color: #111; font-size: 20px; box-shadow: 0 0 30px rgba(221, 222, 0, .6); transition: transform .3s; }
+.ch-cine:hover span { transform: scale(1.12); }
+.ch-cine:focus-visible { outline: 3px solid var(--neon); outline-offset: 4px; }
+@keyframes cine-spin { to { transform: rotate(360deg); } }
+@keyframes cine-in { from { opacity: 0; transform: scale(.5) rotate(-90deg); } }
+@media (max-width: 700px) { .ch-cine { width: 96px; height: 96px; right: 18px; bottom: 90px; } .ch-cine span { width: 42px; height: 42px; font-size: 15px; } }
+.is-cine .header, .is-cine .chbar, .is-cine .totop, .is-cine .tacho { opacity: 0 !important; pointer-events: none !important; transition: opacity .4s; }
+.cine { position: fixed; inset: 0; z-index: 160; pointer-events: none; }
+.cine__top, .cine__bottom { position: absolute; left: 0; right: 0; background: #000; pointer-events: auto; }
+.cine__top { top: 0; height: 9vh; transform-origin: top; animation: cine-bar .7s cubic-bezier(.6, 0, .2, 1) both; }
+.cine__bottom {
+  bottom: 0; height: 11vh; min-height: 64px; transform-origin: bottom; animation: cine-bar .7s cubic-bezier(.6, 0, .2, 1) both;
+  display: flex; align-items: center; gap: 18px; padding: 0 max(24px, 4vw);
+}
+@keyframes cine-bar { from { transform: scaleY(0); } }
+.cine__tap { position: absolute; inset: 9vh 0 11vh; pointer-events: auto; cursor: pointer; }
+.cine__btn { flex: none; width: 40px; height: 40px; border: 1px solid rgba(255, 255, 255, .3); background: none; color: #fff; font-size: 15px; cursor: pointer; }
+.cine__btn:hover { border-color: var(--neon); color: var(--neon); }
+.cine__info { flex: 1; display: grid; gap: 8px; animation: cine-fade .6s .5s both; }
+.cine__info span { font-family: var(--f-display); font-weight: 800; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--neon); }
+.cine__bar { display: block; height: 3px; background: rgba(255, 255, 255, .15); }
+.cine__bar b { display: block; height: 100%; transform-origin: left; background: linear-gradient(90deg, var(--neon), var(--naranja), var(--turquesa)); }
+.cine__hint { font-size: 11px; color: rgba(255, 255, 255, .45); white-space: nowrap; }
+.cine__again { border: 0; background: var(--neon); color: #111; padding: 10px 18px; font-family: var(--f-display); font-weight: 800; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.cine.is-pause .cine__info span::after { content: '  ·  En pausa'; color: #fff; }
+@keyframes cine-fade { from { opacity: 0; } }
+@media (max-width: 700px) { .cine__hint { display: none; } .cine-fab { right: 82px; padding: 0 12px; } }
+@media (prefers-reduced-motion: reduce) { .cine-fab, .ch-cine { display: none; } }
+

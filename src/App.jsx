@@ -7,6 +7,7 @@ import Curtain from './components/Curtain.jsx';
 import NotFound from './components/NotFound.jsx';
 import FX from './components/FX.jsx';
 import HighBeam from './components/HighBeam.jsx';
+import CinemaMode from './components/CinemaMode.jsx';
 import Home from './components/home/Home.jsx';
 import { NAV } from './data/content.js';
 import { useRoute } from './lib/router.js';
@@ -45,6 +46,7 @@ export default function App() {
       <Footer />
       <BackToTop />
       <HighBeam />
+      {route === 'inicio' && <CinemaMode />}
     </>
   );
 }

@@ -4,6 +4,7 @@ import { HOME, LINES, CONTACT, WHATSAPP, ABOUT, COMPARE, PRODUCTS } from '../../
 import { photo } from '../../data/photos.js';
 import { to } from '../../lib/router.js';
 import { setVar, pinProgress } from '../../lib/motion.js';
+import { startCinema } from '../CinemaMode.jsx';
 import ContactForm from './ContactForm.jsx';
 import Photo from './Photo.jsx';
 import { MarkerTitle, ChromaTitle, WeldTitle, StickerTitle, SlideTitle } from './titles.jsx';
@@ -279,6 +280,14 @@ function Street() {
             <a className="ch-link" href={to(d.secondary.to)} onClick={go(d.secondary.to)}>{d.secondary.label} <span aria-hidden="true">→</span></a>
           </div>
         </div>
+        {/* sello giratorio: abre el modo cine */}
+        <button type="button" className="ch-cine" onClick={startCinema} aria-label="Ver como película">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <defs><path id="cine-ring" d="M60 60 m-48 0 a48 48 0 1 1 96 0 a48 48 0 1 1 -96 0" /></defs>
+            <text><textPath href="#cine-ring">VER COMO PELÍCULA · VER COMO PELÍCULA · </textPath></text>
+          </svg>
+          <span aria-hidden="true">▶</span>
+        </button>
         <div className="ch-street__scroll" aria-hidden="true"><i /></div>
       </div>
     </section>
@@ -313,15 +322,32 @@ function Mirror({ m, i }) {
 }
 
 /* Misión / Visión: tarjetas que giran al tocarlas o al pasar el mouse */
-function FlipCard({ k, title, text, n }) {
-  const [open, setOpen] = useState(false);
+// Tarjetas de misión y visión: se dan la vuelta solas al bajar (cuando llegan a la mitad
+// de la pantalla; la segunda un poco después) y vuelven al subir. Tocarlas también las gira.
+function FlipCard({ k, title, text, n, i = 0 }) {
+  const ref = useRef(null);
+  const [auto, setAuto] = useState(false);
+  const [manual, setManual] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const r = ref.current.getBoundingClientRect();
+      setAuto(r.top + r.height / 2 < window.innerHeight * (0.62 - i * 0.1));
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(check); };
+    check();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
+  }, [i]);
+  const open = auto !== manual;
   return (
-    <button type="button" className={`flip flip--${k}`} aria-pressed={open} onClick={() => setOpen((v) => !v)}>
+    <button type="button" ref={ref} className={`flip flip--${k}`} aria-pressed={open} onClick={() => setManual((v) => !v)}>
       <span className="flip__inner">
         <span className="flip__front">
           <small>{n}</small>
           <b>{title}</b>
-          <span className="flip__hint">Toca para ver <i aria-hidden="true">↻</i></span>
+          <span className="flip__hint">Sigue bajando <i aria-hidden="true">↻</i></span>
           <img src="marca/isotipo-x.svg" alt="" aria-hidden="true" />
         </span>
         <span className="flip__back">
@@ -350,7 +376,7 @@ function About() {
         </div>
         <div className="ch-bike__mv">
           <FlipCard k="mision" n="01" title="Misión" text={ABOUT.mission} />
-          <FlipCard k="vision" n="02" title="Visión" text={ABOUT.vision} />
+          <FlipCard k="vision" n="02" title="Visión" text={ABOUT.vision} i={1} />
         </div>
       </div>
     </section>

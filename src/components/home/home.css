@@ -587,7 +587,7 @@
 .ch-bike__mv { grid-column: 1 / -1; grid-row: 4; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
 .flip { display: block; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; perspective: 1200px; font: inherit; min-height: 260px; }
 .flip__inner { position: relative; display: block; height: 100%; min-height: inherit; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.3, 1.4, .4, 1); }
-.flip:hover .flip__inner, .flip[aria-pressed="true"] .flip__inner { transform: rotateY(180deg); }
+.flip[aria-pressed="true"] .flip__inner { transform: rotateY(180deg); }
 .flip__front, .flip__back {
   position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 30px 34px;
   backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
@@ -808,6 +808,7 @@
 .ch-rider__pin { box-sizing: content-box; padding-bottom: var(--fade); }
 /* el blanco del título pasa a la noche del faro con un degradado, sin borde */
 .ch-rider__pin { padding-top: 22vh; background: linear-gradient(180deg, var(--blanco) 0, #030304 22vh) top / 100% 22vh no-repeat, #030304 !important; }
+.home > .ch-bike { padding-bottom: calc(var(--fade) + 30px); } /* las tarjetas de misión y visión fuera del fundido */
 .home > .ch-join { padding-bottom: calc(var(--fade) + 40px); } /* el formulario queda fuera de la unión con el cierre: el botón Enviar siempre se puede tocar */
 .home > section:last-of-type {
   -webkit-mask-image: linear-gradient(transparent 0, #000 var(--fade));
