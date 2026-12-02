@@ -5,8 +5,8 @@ import BackToTop from './components/BackToTop.jsx';
 import Loader from './components/Loader.jsx';
 import Curtain from './components/Curtain.jsx';
 import NotFound from './components/NotFound.jsx';
-import Thanks from './components/Thanks.jsx';
 import FX from './components/FX.jsx';
+import HighBeam from './components/HighBeam.jsx';
 import Home from './components/home/Home.jsx';
 import { NAV } from './data/content.js';
 import { useRoute } from './lib/router.js';
@@ -15,9 +15,9 @@ import { usePageTransition } from './lib/transition.js';
 
 // El sitio es una sola experiencia de scroll. #/nosotros, #/productos… no son páginas:
 // muestran el mismo recorrido y bajan hasta esa escena.
-// Solo "Gracias" (después del formulario) y la 404 son pantallas aparte.
+// Solo la 404 es una pantalla aparte; al enviar el formulario sale un aviso, sin cambiar de página.
 const SCENES = ['inicio', ...NAV.map((n) => n.id)];
-const PAGE_IDS = [...SCENES, 'gracias'];
+const PAGE_IDS = [...SCENES];
 
 export default function App() {
   const target = useRoute(PAGE_IDS);
@@ -29,9 +29,7 @@ export default function App() {
   useEffect(() => {
     document.title = route === '404'
       ? 'Página no encontrada | Accexuri'
-      : route === 'gracias'
-        ? '¡Gracias! | Accexuri'
-        : 'Accexuri — Accessories World | Accesorios para motos';
+      : 'Accexuri — Accessories World | Accesorios para motos';
   }, [route]);
 
   return (
@@ -42,10 +40,11 @@ export default function App() {
       <FX />
       <Header />
       <main id="contenido" key={route} className="page">
-        {route === 'inicio' ? <Home target={target} /> : route === '404' ? <NotFound /> : <Thanks />}
+        {route === 'inicio' ? <Home target={target} /> : <NotFound />}
       </main>
       <Footer />
       <BackToTop />
+      <HighBeam />
     </>
   );
 }

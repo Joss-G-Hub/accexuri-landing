@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { FORM_ENDPOINT } from '../../data/content.js';
-import { to } from '../../lib/router.js';
-import { setThanksName } from '../../lib/thanks.js';
+import { createPortal } from 'react-dom';
+import SentToast from './SentToast.jsx';
 
 // Formulario de contacto con validación. Al enviarse lleva a la página de Gracias.
 const EMPTY = { nombre: '', perfil: '', ciudad: '', correo: '', mensaje: '' };
@@ -39,7 +39,8 @@ function Field({ id, label, error, as = 'input', children, ...rest }) {
 export default function ContactForm() {
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState('idle'); // idle | sending | error
+  const [status, setStatus] = useState('idle'); // idle | sending | started | error
+  const [sent, setSent] = useState(0); // al enviar: muestra el aviso de mensaje recibido
   const formRef = useRef(null);
 
   const onChange = (e) => {
@@ -66,12 +67,11 @@ export default function ContactForm() {
       } else {
         await new Promise((r) => setTimeout(r, 700)); // modo demostración: no se envía nada
       }
-      setThanksName(values.nombre);
-      setStatus('started'); // el tablero "arranca" y luego va a la página de gracias
+      setStatus('started'); // el tablero "arranca" y luego aparece el aviso de mensaje recibido
       await new Promise((r) => setTimeout(r, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1300));
       setValues(EMPTY);
       setStatus('idle');
-      window.location.hash = to('gracias');
+      setSent(Date.now());
     } catch {
       setStatus('error');
     }
@@ -104,6 +104,7 @@ export default function ContactForm() {
       <button type="submit" className="btn btn--neon btn--lg" disabled={status === 'sending' || status === 'started'}>
         {status === 'sending' ? 'Enviando…' : status === 'started' ? '¡Arrancando!' : 'Enviar mensaje'}
       </button>
+      {sent > 0 && createPortal(<SentToast key={sent} demo={!FORM_ENDPOINT} onClose={() => setSent(0)} />, document.body)}
     </form>
   );
 }

@@ -15,7 +15,7 @@ Se abre en http://localhost:5173
 
 ## Cómo está armada
 
-El sitio es **una sola página que se recorre bajando, como un video**: sin menú de pestañas ni páginas internas. Los enlaces `#/nosotros`, `#/lineas`, `#/productos`, `#/rider`, `#/comunidad` y `#/contacto` llevan directo a su escena. Al recargar la página, siempre empieza desde el inicio con el faro. Aparte solo están la pantalla de "Gracias" (después del formulario) y la 404.
+El sitio es **una sola página que se recorre bajando, como un video**: sin menú de pestañas ni páginas internas. Los enlaces `#/nosotros`, `#/lineas`, `#/productos`, `#/rider`, `#/comunidad` y `#/contacto` llevan directo a su escena. Al recargar la página, siempre empieza desde el inicio con el faro. Aparte solo está la pantalla 404.
 
 ## El recorrido
 
@@ -26,7 +26,7 @@ El sitio es **una sola página que se recorre bajando, como un video**: sin men�
 4. **Productos:** el título sube palabra por palabra y "ciudad" brilla en neón. Vitrina 3D giratoria de repuestos (en celular, carrusel): al tocar uno se abre su ficha con el botón "Lo quiero". Después, una película horizontal "Hecho para rodar".
 5. **Rider:** título relleno de foto y una franja de equipamiento que se queda fija y da la vuelta completa al bajar, sobre el faro de una moto que se acerca. El producto que pasa por el centro crece y se ilumina.
 6. **Comunidad:** eventos del grupo como fotos polaroid que caen y quedan pegadas con cinta.
-7. **Contacto:** letrero 3D de la X y formulario con un tablero de moto: cada dato bien escrito enciende una luz y, al enviar, el motor "arranca" y pasa a la pantalla de Gracias.
+7. **Contacto:** letrero 3D de la X y formulario con un tablero de moto: cada dato bien escrito enciende una luz y, al enviar, el motor "arranca" y sube un aviso animado de "¡Mensaje recibido!" que se cierra solo.
 8. **Cierre:** las luces de la calle forman el logo de Accexuri.
 
 En toda la página:
@@ -42,7 +42,7 @@ Todo el movimiento está hecho sin librerías (CSS y canvas) y pensado para que 
 public/            logos, imágenes, robots.txt y sitemap.xml
 src/
   App.jsx          arma la página
-  components/      barra superior, carga, pie, gracias y 404
+  components/      barra superior, carga, pie, sorpresa de la tecla X y 404
     home/          las escenas, la intro del faro, títulos animados y efectos
   data/            textos y datos de la página
   lib/             navegación y animaciones con el scroll
