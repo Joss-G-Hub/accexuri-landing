@@ -252,11 +252,25 @@ const TRAILS = [
   { l: 44, t: 99, w: 26, c: '#FFFFFF', s: 3.6, d: 2.1 },
   { l: 82, t: 70, w: 22, c: '#DDDE00', s: 4.6, d: 0.7 },
 ];
+// Momento del día según la hora de quien visita: la portada cambia de ambiente
+// (mañana fría y clara, mediodía cálido, atardecer naranja, noche neón) sin perder el neón.
+const momentOf = (h) => (h >= 6 && h < 11 ? 'manana' : h >= 11 && h < 16 ? 'dia' : h >= 16 && h < 19 ? 'tarde' : 'noche');
+function useClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+
 function Street() {
   const d = HOME.street;
   const [mask] = useState(X_MASK);
+  const now = useClock();
+  const hhmm = now.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', hour12: false });
   return (
-    <section className="ch ch-street" data-pin data-chapter={d.label}>
+    <section className="ch ch-street" data-pin data-chapter={d.label} data-time={momentOf(now.getHours())}>
       <div className="ch-street__sticky">
         <div className="xh" aria-hidden="true">
           <Photo p={d.image} className="xh__bg" loading="eager" />
@@ -268,7 +282,7 @@ function Street() {
           {TRAILS.map((t, i) => (
             <i key={i} className="xh__trail" style={{ left: `${t.l}%`, top: `${t.t}%`, width: `${t.w}vw`, '--c': t.c, '--s': `${t.s}s`, '--dl': `${t.d}s` }} />
           ))}
-          <span className="xh__rec"><b /> Grabando · La calle</span>
+          <span className="xh__rec"><b /> Grabando · La calle · {hhmm}</span>
         </div>
         <div className="ch-street__copy">
           <h1 className="ch-street__title">

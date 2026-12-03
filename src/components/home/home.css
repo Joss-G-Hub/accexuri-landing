@@ -1040,3 +1040,13 @@
 .is-off, .is-off *, .is-off *::before, .is-off *::after { animation-play-state: paused !important; }
 .speedfx.is-fast::before { animation-play-state: running; }
 
+/* Portada según la hora (data-time lo pone Street): cambia el ambiente, el neón se queda */
+.ch-street__sticky::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.5s; mix-blend-mode: screen; }
+.ch-street .xh__bg, .ch-street .xh__img { transition: filter 1.5s; }
+.ch-street[data-time="manana"] .xh__bg, .ch-street[data-time="manana"] .xh__img { filter: brightness(1.2) saturate(.95) hue-rotate(6deg); }
+.ch-street[data-time="manana"] .ch-street__sticky::after { opacity: 1; background: radial-gradient(ellipse 55% 65% at 85% 5%, rgba(190, 225, 255, .3), transparent 60%); }
+.ch-street[data-time="dia"] .xh__bg, .ch-street[data-time="dia"] .xh__img { filter: brightness(1.25) sepia(.15); }
+.ch-street[data-time="dia"] .ch-street__sticky::after { opacity: 1; background: radial-gradient(ellipse 55% 65% at 85% 5%, rgba(255, 225, 160, .35), transparent 60%); }
+.ch-street[data-time="tarde"] .xh__bg, .ch-street[data-time="tarde"] .xh__img { filter: brightness(1.1) saturate(1.25) sepia(.3) hue-rotate(-14deg); }
+.ch-street[data-time="tarde"] .ch-street__sticky::after { opacity: 1; background: linear-gradient(200deg, rgba(234, 147, 52, .45), rgba(150, 60, 60, .18) 45%, transparent 75%); }
+
