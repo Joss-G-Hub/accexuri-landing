@@ -348,3 +348,6 @@ body.no-scroll .totop { display: none; }
 /* Intro del faro: sin barra de arriba; aparece al terminar */
 .header { transition: opacity .5s; }
 .is-intro .header { opacity: 0; pointer-events: none; }
+
+/* En modo cine, al terminar solo queda "Volver a ver" (abajo): se oculta "Volver a empezar" */
+.is-cine .finale__again { visibility: hidden; }

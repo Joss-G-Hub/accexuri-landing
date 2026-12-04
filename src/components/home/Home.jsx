@@ -663,7 +663,7 @@ function Finale() {
         <h2 className="sr-only">Accexuri — Accessories world</h2>
         <div className="finale__end">
           <p className="finale__line">{d.line}</p>
-          <button type="button" className="btn btn--neon btn--lg" onClick={() => { window.history.replaceState(null, '', to('inicio')); scrollToChapter('inicio'); }}>
+          <button type="button" className="btn btn--neon btn--lg finale__again" onClick={() => { window.history.replaceState(null, '', to('inicio')); scrollToChapter('inicio'); }}>
             {d.button} <span aria-hidden="true">↑</span>
           </button>
         </div>
