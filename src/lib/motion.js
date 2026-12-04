@@ -79,6 +79,7 @@ export function setVar(el, name, value) {
 // Avance (0 a 1) de una escena fija: cuenta solo el tramo en que su contenido está pegado
 // a la pantalla, sin el margen de arriba y abajo que se usa para el fundido entre partes.
 export function pinProgress(el) {
+  if (!el) return 0; // la escena ya se desmontó (p. ej. al ir a la 404)
   const r = el.getBoundingClientRect();
   const cs = getComputedStyle(el);
   const pt = parseFloat(cs.paddingTop) || 0;

@@ -1056,3 +1056,82 @@
 .ch-street[data-time="tarde"] .xh__bg, .ch-street[data-time="tarde"] .xh__img { filter: brightness(1.1) saturate(1.25) sepia(.3) hue-rotate(-14deg); }
 .ch-street[data-time="tarde"] .ch-street__sticky::after { opacity: 1; background: linear-gradient(200deg, rgba(234, 147, 52, .45), rgba(150, 60, 60, .18) 45%, transparent 75%); }
 
+/* =========================================================
+   Estilo urbano: pared de ladrillo detrás de las escenas y
+   pintura neón que chorrea en una palabra de algunos títulos
+   ========================================================= */
+:root { --brick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Cg fill='none' stroke='%23060606' stroke-width='3'%3E%3Cpath d='M0 1.5H120M0 41.5H120M1.5 0V40M61.5 40V80'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 80px; --brick-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.13' stroke-width='3'%3E%3Cpath d='M0 1.5H120M0 41.5H120M1.5 0V40M61.5 40V80'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 80px; }
+.ch-levels__sticky, .ch-products__sticky { background: var(--brick); }
+.ch-bike { background: var(--brick), #121316; }
+.ch-join { background: var(--brick), var(--asphalt) 0 0 / 220px, var(--negro); }
+.ch-rider__stick { background: var(--brick), radial-gradient(ellipse at 50% 50%, #15171b, #030304 70%); }
+.ch-community { background: var(--brick-light), var(--neon); }
+.finale__sticky { background: var(--brick), radial-gradient(ellipse at 50% 45%, #14161a, #000 70%); }
+
+/* (la portada queda sin ladrillo para que se vea la foto) */
+/* chorreado: portada "UN PRIVILEGIO.", Nosotros "LA CALLE.", Productos "CIUDAD.", Contacto "TU ESTILO." */
+.ch-street__title .ln:last-child > span, .tt-weld__w.is-hot, .tt-slide__l--1 > span { position: relative; }
+.tt-weld__m:has(.is-hot), .tt-slide__l--1 { overflow: visible !important; }
+.ch-street__title .ln:last-child > span::after, .tt-weld__w.is-hot::after, .tt-marker__l--1::after, .tt-slide__l--1 > span::after {
+  content: ''; position: absolute; left: 6%; right: 14%; top: 90%; height: .42em; pointer-events: none;
+  background: linear-gradient(var(--dc, var(--neon)), var(--dc, var(--neon))) 8% 0 / 5px 70% no-repeat, linear-gradient(var(--dc, var(--neon)), var(--dc, var(--neon))) 35% 0 / 4px 45% no-repeat, linear-gradient(var(--dc, var(--neon)), var(--dc, var(--neon))) 62% 0 / 6px 90% no-repeat, linear-gradient(var(--dc, var(--neon)), var(--dc, var(--neon))) 88% 0 / 4px 55% no-repeat; border-radius: 0 0 4px 4px;
+  transform: scaleY(0); transform-origin: top; animation: drip 1.6s cubic-bezier(.4, 0, .2, 1) 2.6s forwards;
+}
+.tt-weld__w.is-hot::after, .tt-marker__l--1::after, .tt-slide__l--1 > span::after { animation-delay: 1.3s; animation-play-state: paused; }
+.tt-weld[data-in] .tt-weld__w.is-hot::after, .tt-marker[data-in] .tt-marker__l--1::after, .tt-slide[data-in] .tt-slide__l--1 > span::after { animation-play-state: running; }
+@keyframes drip { to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .ch-street__title .ln:last-child > span::after, .tt-weld__w.is-hot::after, .tt-marker__l--1::after, .tt-slide__l--1 > span::after { animation: none; transform: none; } }
+
+
+/* "Hecho para rodar": transición de túnel. Las fotos ya no pasan de lado (la vitrina de
+   Productos ya gira hacia el costado): la actual avanza hacia ti y desaparece, y la siguiente
+   llega desde el fondo, como si fueras en moto hacia adelante. --d: 0 = foto activa,
+   negativo = todavía al fondo, positivo = ya pasó. */
+@media (prefers-reduced-motion: no-preference) {
+  .film__sticky { perspective: 900px; }
+  .film__track { transform: none; display: block; width: auto; padding: 0; position: relative; height: min(66vh, 620px); transform-style: preserve-3d; }
+  .film__frame {
+    position: absolute; left: 50%; top: 0; width: var(--fw); margin-left: calc(var(--fw) / -2); z-index: calc(20 - var(--i));
+    transform: translateZ(calc(clamp(-3, var(--d), 1.2) * 700px));
+    opacity: clamp(0, calc(1 - max(0, var(--d)) * 1.5 - max(0, calc(-1 * var(--d))) * .45), 1);
+    will-change: transform, opacity;
+  }
+  .film__frame img { transform: scale(1.18); }
+  .film__frame--cutout img { transform: scale(var(--z, 1.25)); }
+}
+
+/* ---------- Rider: mural de calle (colores del manual: neón, negro, blanco, gris asfalto) ---------- */
+.ch-rider__stick { background: var(--brick-light), #55585A; justify-content: center; }
+.ch-rider__stick::before, .ch-rider__stick::after { display: none; }
+.mural { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.mural__band { position: absolute; left: 18%; width: 140%; transform-origin: left center; transform: rotate(-35deg) translateX(calc(var(--q, 0) * -6vw)); }
+.mural__band--black { top: 96%; height: 9vh; background: #000; }
+.mural__band--neon { top: 118%; height: 30vh; background: var(--neon); }
+.mural__band--tur { top: 150%; height: 4vh; background: var(--turquesa); }
+.mural__drip { position: absolute; top: 72%; width: 12px; height: var(--h); border-radius: 0 0 7px 7px; background: var(--neon); transform-origin: top; animation: drip 2s cubic-bezier(.4, 0, .2, 1) var(--dl, 0s) both; }
+.mural__word { position: absolute; left: max(24px, (100% - var(--container)) / 2); top: calc(var(--header-h) + 3vh); margin: 0; font-family: var(--f-impact); font-size: clamp(70px, 17vh, 150px); line-height: .82; text-transform: uppercase; color: #fff; }
+.mural__word { white-space: nowrap; font-size: clamp(64px, 15vh, 140px); }
+.mural__word span { color: var(--neon); }
+.mural__word small { display: block; margin-bottom: 10px; font-family: var(--f-display); font-weight: 800; font-size: 13px; letter-spacing: .3em; color: var(--neon); }
+.mural__old { position: absolute; width: clamp(80px, 9vw, 130px); height: clamp(80px, 9vw, 130px); object-fit: contain; animation: old-in .45s ease-out both; translate: -50% -50%; rotate: var(--r);
+  filter: drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(6px 8px 0 rgba(0, 0, 0, .35)) saturate(.7); opacity: .9; }
+.mural__stk { position: absolute; left: 66%; top: 52%; width: min(400px, 34vw, 58vh); aspect-ratio: 1; margin: 0; translate: -50% -50%; display: grid; place-items: center; rotate: 8deg;
+  animation: stk-slap .55s cubic-bezier(.2, 1.4, .4, 1) both; }
+.mural__stk img { width: 90%; height: 90%; object-fit: contain;
+  filter: drop-shadow(6px 0 0 #fff) drop-shadow(-6px 0 0 #fff) drop-shadow(0 6px 0 #fff) drop-shadow(0 -6px 0 #fff) drop-shadow(14px 18px 0 rgba(0, 0, 0, .4)); }
+@keyframes old-in { from { opacity: 0; transform: translate(40vw, -20vh) scale(2); } }
+@keyframes stk-slap { 0% { opacity: 0; transform: scale(1.8) rotate(-14deg); } 60% { opacity: 1; transform: scale(.94) rotate(2deg); } 100% { transform: none; } }
+.mural__lbl { position: absolute; left: 74%; top: 76%; margin: 0; padding: 6px 28px; background: #000; color: var(--neon); font-family: var(--f-impact); font-size: clamp(24px, 3vw, 38px); text-transform: uppercase; white-space: nowrap;
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); animation: lbl-in .4s ease-out .3s both; }
+@keyframes lbl-in { from { opacity: 0; transform: translateX(30px); } }
+.mural__cnt { position: absolute; right: max(24px, (100% - var(--container)) / 2); top: calc(var(--header-h) + 3vh); margin: 0; font-family: var(--f-display); font-weight: 800; font-size: 13px; letter-spacing: .3em; color: #fff; }
+@media (max-width: 900px) {
+  .mural__stk { left: 50%; top: 54%; width: min(70vw, 40vh); }
+  .mural__word { font-size: 52px; }
+  .mural__old { display: none; }
+  .mural__old:nth-last-of-type(-n+2) { display: block; }
+  .mural__lbl { left: 50%; top: 76%; translate: -50% 0; }
+  .mural__old { width: 64px; }
+}
+@media (prefers-reduced-motion: reduce) { .mural__stk, .mural__lbl, .mural__drip { animation: none; } .mural__band { transform: rotate(-35deg); } }
+

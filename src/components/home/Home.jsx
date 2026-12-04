@@ -357,6 +357,7 @@ function FlipCard({ k, title, text, n, i = 0 }) {
     let raf = 0;
     const check = () => {
       raf = 0;
+      if (!ref.current) return;
       const r = ref.current.getBoundingClientRect();
       setAuto(r.top + r.height / 2 < window.innerHeight * (0.62 - i * 0.1));
     };
@@ -670,29 +671,24 @@ function Finale() {
 }
 
 /* Rider */
+/* Rider: mural de calle. La escena se queda fija sobre una pared de ladrillo gris asfalto con
+   franjas de pintura a 35° (manual: neón + negro + blanco + gris asfalto; turquesa solo de acento).
+   Al bajar, cada producto se pega como un sticker troquelado; los anteriores quedan pegados en
+   la pared, más pequeños, como en un mural que se va llenando. */
+// los stickers ya vistos se apilan ordenados en una fila abajo a la izquierda, uno sobre otro
+const STICKS = Array.from({ length: 7 }, (_, i) => ({ x: 8 + i * 6.2, y: 80, r: i % 2 ? 5 : -5 }));
 function RiderDay() {
   const d = HOME.rider;
-  const strip = useRef(null);
   const pin = useRef(null);
-  // Vitrina: el producto que pasa por el centro crece, se ve a color y con luz neón;
-  // los demás quedan pequeños y en gris. --c = cercanía al centro (0 lejos, 1 centro).
+  const [k, setK] = useState(0);
   useEffect(() => {
-    const ul = strip.current;
-    if (!ul) return undefined;
-    // solo se recalcula cuando la tira se mueve (al bajar) y está en pantalla
     let raf = 0;
     let on = false;
     const tick = () => {
       raf = 0;
-      // avance de la vuelta: 0 al fijarse la franja, 1 al soltarse
-      setVar(pin.current, '--q', pinProgress(pin.current).toFixed(4));
-      const mid = window.innerWidth / 2;
-      for (const li of ul.children) {
-        const r = li.getBoundingClientRect();
-        if (r.right < -200 || r.left > window.innerWidth + 200) { setVar(li, '--c', '0'); continue; }
-        const c = Math.max(0, 1 - Math.abs(r.left + r.width / 2 - mid) / Math.max(mid * 0.6, r.width * 1.1));
-        setVar(li, '--c', c.toFixed(2));
-      }
+      const q = pinProgress(pin.current);
+      setVar(pin.current, '--q', q.toFixed(4));
+      setK(Math.min(d.items.length - 1, Math.floor(q * d.items.length)));
     };
     const onScroll = () => { if (on && !raf) raf = requestAnimationFrame(tick); };
     const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; onScroll(); });
@@ -700,27 +696,34 @@ function RiderDay() {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => { io.disconnect(); on = false; cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
-  }, []);
+  }, [d.items.length]);
+  const it = d.items[k];
   return (
     <section className="ch ch-rider" data-progress data-chapter={d.label}>
       <h2 className="ch-rider__title" style={{ '--photo': `url(${new URL(d.photo, document.baseURI).href})` }}>
         {d.title.map((l, i) => <span key={i}>{l}</span>)}
       </h2>
-      {/* la franja se queda fija un rato mientras bajas y los productos dan la vuelta completa */}
       <div className="ch-rider__pin" ref={pin}>
-      <div className="ch-rider__stick">
-      <div className="ch-rider__strip" aria-label="Equipamiento rider">
-        {/* la lista va dos veces para que la franja corra sin fin */}
-        <ul ref={strip}>
-          {[...d.items, ...d.items].map((it, i) => (
-            <li key={i} aria-hidden={i >= d.items.length ? 'true' : undefined}>
-              <img src={it.src} alt="" loading="lazy" />
-              <span>{it.name}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      </div>
+        <div className="ch-rider__stick">
+          <div className="mural" aria-label="Equipamiento rider" style={{ '--k': k }}>
+            <span className="mural__band mural__band--black" aria-hidden="true" />
+            <span className="mural__band mural__band--neon" aria-hidden="true" />
+            <span className="mural__band mural__band--tur" aria-hidden="true" />
+            <i className="mural__drip" style={{ left: '61%', '--h': '70px' }} aria-hidden="true" />
+            <i className="mural__drip" style={{ left: '67%', '--h': '110px', '--dl': '.3s' }} aria-hidden="true" />
+            <p className="mural__word" aria-hidden="true"><small>Kit rider</small>Equipados<span>.</span></p>
+            {/* stickers ya pegados: quedan en la pared */}
+            {d.items.slice(0, k).map((x, i) => {
+              const p = STICKS[i % STICKS.length];
+              return <img key={x.name} className="mural__old" src={x.src} alt="" aria-hidden="true" style={{ left: `${p.x}%`, top: `${p.y}%`, '--r': `${p.r}deg`, zIndex: i + 1 }} />;
+            })}
+            <figure className="mural__stk" key={`s${k}`}>
+              <img src={it.src} alt={it.name} />
+            </figure>
+            <p className="mural__lbl" key={`l${k}`}>{it.name}</p>
+            <p className="mural__cnt">{String(k + 1).padStart(2, '0')} / {String(d.items.length).padStart(2, '0')}</p>
+          </div>
+        </div>
       </div>
     </section>
   );
