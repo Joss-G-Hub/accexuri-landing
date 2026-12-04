@@ -5,6 +5,7 @@ import { photo } from '../../data/photos.js';
 import { to } from '../../lib/router.js';
 import { setVar, pinProgress } from '../../lib/motion.js';
 import { startCinema } from '../CinemaMode.jsx';
+import { goContact } from '../../lib/contact.js';
 import ContactForm from './ContactForm.jsx';
 import Photo from './Photo.jsx';
 import { MarkerTitle, ChromaTitle, WeldTitle, StickerTitle, SlideTitle } from './titles.jsx';
@@ -570,7 +571,8 @@ function ProductCard({ it, onClose }) {
           <small>{it.line}</small>
           <h3>{it.title}</h3>
           <p>{it.text}</p>
-          <a className="btn btn--neon" href={to('contacto')} onClick={onClose}>Lo quiero →</a>
+          {/* cierra la ficha y lleva al formulario con el producto ya escrito en el mensaje */}
+          <a className="btn btn--neon" href={to('contacto')} onClick={(e) => { e.preventDefault(); onClose(); setTimeout(() => goContact({ mensaje: `Hola, me interesa el producto ${it.title} (${it.line}). ¿Me pueden dar precio y disponibilidad?` }), 60); }}>Lo quiero →</a>
         </div>
       </div>
     </div>
@@ -711,7 +713,7 @@ function RiderDay() {
             <span className="mural__band mural__band--tur" aria-hidden="true" />
             <i className="mural__drip" style={{ left: '61%', '--h': '70px' }} aria-hidden="true" />
             <i className="mural__drip" style={{ left: '67%', '--h': '110px', '--dl': '.3s' }} aria-hidden="true" />
-            <p className="mural__word" aria-hidden="true"><small>Kit rider</small>Equipados<span>.</span></p>
+            <p className="mural__word" aria-hidden="true"><small>Kit rider</small>La calle te mira<span>.</span></p>
             {/* stickers ya pegados: quedan en la pared */}
             {d.items.slice(0, k).map((x, i) => {
               const p = STICKS[i % STICKS.length];

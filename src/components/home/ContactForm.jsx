@@ -1,9 +1,11 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { takePrefill } from '../../lib/contact.js';
 import { FORM_ENDPOINT } from '../../data/content.js';
 import { createPortal } from 'react-dom';
 import SentToast from './SentToast.jsx';
 
-// Formulario de contacto con validación. Al enviarse lleva a la página de Gracias.
+// Formulario de contacto con validación. Al enviarse muestra el aviso de mensaje recibido.
+// "Ser distribuidor" y "Lo quiero" pueden dejarle campos ya llenos (ver lib/contact.js).
 const EMPTY = { nombre: '', perfil: '', ciudad: '', correo: '', mensaje: '' };
 const DASH = [
   { k: 'nombre', label: 'Nombre', icon: '●' },
@@ -25,10 +27,10 @@ function validate(v) {
   return e;
 }
 
-function Field({ id, label, error, as = 'input', children, ...rest }) {
+function Field({ id, label, error, hl, as = 'input', children, ...rest }) {
   const Tag = as;
   return (
-    <div className={`field${as === 'textarea' ? ' field--full' : ''}`}>
+    <div className={`field${as === 'textarea' ? ' field--full' : ''}${hl ? ' field--filled' : ''}`}>
       <label htmlFor={id}>{label}</label>
       <Tag id={id} name={id} aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${id}-error` : undefined} {...rest}>{children}</Tag>
       {error && <p id={`${id}-error`} className="field__error">{error}</p>}
@@ -42,6 +44,51 @@ export default function ContactForm() {
   const [status, setStatus] = useState('idle'); // idle | sending | started | error
   const [sent, setSent] = useState(0); // al enviar: muestra el aviso de mensaje recibido
   const formRef = useRef(null);
+  const [filled, setFilled] = useState([]); // campos que se llenaron solos: se resaltan un momento
+  // Lo que se llenó solo. Si la persona sale del formulario sin enviarlo, esos campos se
+  // vacían (solo si nadie los cambió), para que la próxima vez el formulario empiece limpio.
+  const auto = useRef(null);
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
+  useEffect(() => {
+    const el = formRef.current;
+    let seen = false;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { seen = true; return; }
+      if (!seen || !auto.current) return;
+      const a = auto.current;
+      auto.current = null;
+      setValues((v) => {
+        const next = { ...v };
+        Object.keys(a).forEach((k) => { if (v[k] === a[k]) next[k] = ''; });
+        return next;
+      });
+      setErrors({});
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const apply = (p) => {
+      if (!p) return;
+      auto.current = p;
+      setValues((v) => ({ ...v, ...p }));
+      setErrors({});
+      setFilled(Object.keys(p));
+      setTimeout(() => setFilled([]), 2600);
+      // al llegar, el cursor queda en el primer campo vacío (sin mover la página)
+      setTimeout(() => {
+        const f = formRef.current;
+        const empty = f && [...f.querySelectorAll('input, select, textarea')].find((el) => !el.value);
+        empty?.focus({ preventScroll: true });
+      }, 900);
+    };
+    apply(takePrefill());
+    const on = (e) => { takePrefill(); apply(e.detail); };
+    window.addEventListener('contact:prefill', on);
+    return () => window.removeEventListener('contact:prefill', on);
+  }, []);
 
   const onChange = (e) => {
     const { name, value } = e.target;
@@ -70,6 +117,7 @@ export default function ContactForm() {
       setStatus('started'); // el tablero "arranca" y luego aparece el aviso de mensaje recibido
       await new Promise((r) => setTimeout(r, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1300));
       setValues(EMPTY);
+      auto.current = null;
       setStatus('idle');
       setSent(Date.now());
     } catch {
@@ -90,16 +138,16 @@ export default function ContactForm() {
         </ul>
         <p className="dash__msg">{status === 'started' ? '¡Motor encendido!' : done === 1 ? 'Listo para arrancar' : 'Completa el tablero'}</p>
       </div>
-      <Field id="nombre" label="Nombre" autoComplete="name" value={values.nombre} onChange={onChange} error={errors.nombre} />
-      <Field id="perfil" label="Soy…" as="select" value={values.perfil} onChange={onChange} error={errors.perfil}>
+      <Field id="nombre" hl={filled.includes('nombre')} label="Nombre" autoComplete="name" value={values.nombre} onChange={onChange} error={errors.nombre} />
+      <Field id="perfil" hl={filled.includes('perfil')} label="Soy…" as="select" value={values.perfil} onChange={onChange} error={errors.perfil}>
         <option value="">Elige una opción</option>
         <option>Motociclista</option>
         <option>Tienda o taller</option>
         <option>Distribuidor</option>
       </Field>
-      <Field id="ciudad" label="Ciudad" autoComplete="address-level2" value={values.ciudad} onChange={onChange} error={errors.ciudad} />
-      <Field id="correo" label="Correo" type="email" autoComplete="email" value={values.correo} onChange={onChange} error={errors.correo} />
-      <Field id="mensaje" label="¿Qué accesorios te interesan?" as="textarea" rows={4} value={values.mensaje} onChange={onChange} error={errors.mensaje} />
+      <Field id="ciudad" hl={filled.includes('ciudad')} label="Ciudad" autoComplete="address-level2" value={values.ciudad} onChange={onChange} error={errors.ciudad} />
+      <Field id="correo" hl={filled.includes('correo')} label="Correo" type="email" autoComplete="email" value={values.correo} onChange={onChange} error={errors.correo} />
+      <Field id="mensaje" hl={filled.includes('mensaje')} label="¿Qué accesorios te interesan?" as="textarea" rows={4} value={values.mensaje} onChange={onChange} error={errors.mensaje} />
       {status === 'error' && <p className="form__alert" role="alert">No pudimos enviar tu mensaje. Inténtalo de nuevo en unos minutos.</p>}
       <button type="submit" className="btn btn--neon btn--lg" disabled={status === 'sending' || status === 'started'}>
         {status === 'sending' ? 'Enviando…' : status === 'started' ? '¡Arrancando!' : 'Enviar mensaje'}

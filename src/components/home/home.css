@@ -1115,9 +1115,9 @@
 .mural__word small { display: block; margin-bottom: 10px; font-family: var(--f-display); font-weight: 800; font-size: 13px; letter-spacing: .3em; color: var(--neon); }
 .mural__old { position: absolute; width: clamp(80px, 9vw, 130px); height: clamp(80px, 9vw, 130px); object-fit: contain; animation: old-in .45s ease-out both; translate: -50% -50%; rotate: var(--r);
   filter: drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(6px 8px 0 rgba(0, 0, 0, .35)) saturate(.7); opacity: .9; }
-.mural__stk { position: absolute; left: 66%; top: 52%; width: min(400px, 34vw, 58vh); aspect-ratio: 1; margin: 0; translate: -50% -50%; display: grid; place-items: center; rotate: 8deg;
+.mural__stk { position: absolute; left: 66%; top: 55%; width: min(400px, 34vw, 56vh); aspect-ratio: 1; margin: 0; translate: -50% -50%; display: block; rotate: 8deg;
   animation: stk-slap .55s cubic-bezier(.2, 1.4, .4, 1) both; }
-.mural__stk img { width: 90%; height: 90%; object-fit: contain;
+.mural__stk img { position: absolute; inset: 5%; width: 90%; height: 90%; object-fit: contain; /* siempre dentro del cuadro: se ve completo */
   filter: drop-shadow(6px 0 0 #fff) drop-shadow(-6px 0 0 #fff) drop-shadow(0 6px 0 #fff) drop-shadow(0 -6px 0 #fff) drop-shadow(14px 18px 0 rgba(0, 0, 0, .4)); }
 @keyframes old-in { from { opacity: 0; transform: translate(40vw, -20vh) scale(2); } }
 @keyframes stk-slap { 0% { opacity: 0; transform: scale(1.8) rotate(-14deg); } 60% { opacity: 1; transform: scale(.94) rotate(2deg); } 100% { transform: none; } }
@@ -1127,7 +1127,7 @@
 .mural__cnt { position: absolute; right: max(24px, (100% - var(--container)) / 2); top: calc(var(--header-h) + 3vh); margin: 0; font-family: var(--f-display); font-weight: 800; font-size: 13px; letter-spacing: .3em; color: #fff; }
 @media (max-width: 900px) {
   .mural__stk { left: 50%; top: 54%; width: min(70vw, 40vh); }
-  .mural__word { font-size: 52px; }
+  .mural__word { font-size: 50px; white-space: normal; max-width: 72%; }
   .mural__old { display: none; }
   .mural__old:nth-last-of-type(-n+2) { display: block; }
   .mural__lbl { left: 50%; top: 76%; translate: -50% 0; }

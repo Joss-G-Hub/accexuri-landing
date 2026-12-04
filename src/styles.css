@@ -340,3 +340,8 @@ body.no-scroll .totop { display: none; }
 @media (max-width: 700px) { .cine__hint { display: none; } .cine-fab { right: 82px; padding: 0 12px; } }
 @media (prefers-reduced-motion: reduce) { .cine-fab, .ch-cine { display: none; } }
 
+/* Campos que se llenaron solos (desde "Ser distribuidor" o "Lo quiero"): brillan un momento */
+.field--filled input, .field--filled select, .field--filled textarea { animation: field-fill 2.4s ease-out; }
+@keyframes field-fill { 0%, 40% { border-color: var(--neon); box-shadow: 0 0 0 3px rgba(221, 222, 0, .35), 0 0 24px rgba(221, 222, 0, .35); } }
+@media (prefers-reduced-motion: reduce) { .field--filled input, .field--filled select, .field--filled textarea { animation: none; border-color: var(--neon); } }
+
