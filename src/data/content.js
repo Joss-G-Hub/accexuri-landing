@@ -104,14 +104,15 @@ export const NOT_FOUND = {
 
 // Pantalla de Gracias (después de enviar el formulario).
 export const THANKS = {
-  eyebrow: 'Mensaje enviado',
+  eyebrow: 'Motor encendido',
   title: '¡Gracias por escribirnos!',
-  text: 'Ya estás en la ruta. Recibimos tu mensaje y te responderemos al correo que nos dejaste.',
+  text: 'Tu mensaje llegó. Un asesor de Accexuri te responde pronto.',
   demo: 'Modo demostración: el formulario aún no está conectado a un correo, así que no se envió nada.',
-  steps: [
-    { title: 'Revisamos tu mensaje', text: 'Vemos qué accesorios y qué línea te interesan.' },
-    { title: 'Preparamos tu respuesta', text: 'Disponibilidad, precios y la línea que mejor va con tu moto.' },
-    { title: 'Te escribimos', text: 'Te contactamos para resolver dudas y cerrar tu pedido.' },
+  // luces de estado del tablero: las dos primeras encendidas, la última parpadea (en camino)
+  lights: [
+    { label: 'Mensaje recibido', on: true },
+    { label: 'Asesor asignado', on: true },
+    { label: 'Te respondemos pronto', on: false },
   ],
 };
 
@@ -193,7 +194,7 @@ export const HOME = {
   },
   // Cierre: las luces de la calle vuelven y forman el logo.
   finale: {
-    line: 'El estilo no debe ser un privilegio.',
+    line: 'Rueda con estilo. Rueda con Accexuri.',
     button: 'Volver a empezar',
   },
 };
