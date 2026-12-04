@@ -218,6 +218,17 @@ const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.545
 
 function Gate({ c, n }) {
   const letters = [...c.label];
+  // al aparecer en pantalla, las letras entran de una vez (y se vuelven a armar si regresas)
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) el.classList.add('is-in');
+      else el.classList.remove('is-in');
+    }, { rootMargin: '-30% 0px -30% 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const word = (cls = '') => (
     <span className={`gate__w ${cls}`}>
       {letters.map((ch, i) => (
@@ -226,7 +237,7 @@ function Gate({ c, n }) {
     </span>
   );
   return (
-    <section className={`gate gate--${c.fx}`} data-progress aria-hidden="true" style={{ '--sky': c.sky, '--n': letters.length }}>
+    <section ref={ref} className={`gate gate--${c.fx}`} data-progress aria-hidden="true" style={{ '--sky': c.sky, '--n': letters.length }}>
       <div className="gate__streaks">
         {STREAKS.map((st, i) => (
           <span key={i} style={{ '--y': `${st.y}%`, '--l': `${st.l}vw`, '--dir': st.d, '--c': st.c, '--s': st.s }} />
