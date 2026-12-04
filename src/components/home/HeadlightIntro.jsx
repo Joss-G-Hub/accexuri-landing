@@ -13,6 +13,12 @@ let played = false;
 export const introPending = () => !played;
 
 export default function HeadlightIntro({ onLit, onDone }) {
+  // mientras el faro se enciende, la barra de arriba (logo y "Ser distribuidor") no se ve
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('is-intro');
+    return () => root.classList.remove('is-intro');
+  }, []);
   const [show, setShow] = useState(() => !played);
   const root = useRef(null);
 

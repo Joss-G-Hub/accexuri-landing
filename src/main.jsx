@@ -19,6 +19,9 @@ if (nav && nav.type === 'reload' && window.location.hash) {
   window.history.replaceState(null, '', window.location.pathname + window.location.search);
 }
 window.scrollTo(0, 0);
+// Si se entra por la portada, el faro se enciende primero: la barra de arriba se oculta
+// desde el primer instante (antes de que React dibuje nada) y aparece al terminar.
+if (!window.location.hash || window.location.hash === '#/') document.documentElement.classList.add('is-intro');
 
 document.querySelectorAll('link[data-font]').forEach((l) => { l.media = 'all'; });
 

@@ -345,3 +345,6 @@ body.no-scroll .totop { display: none; }
 @keyframes field-fill { 0%, 40% { border-color: var(--neon); box-shadow: 0 0 0 3px rgba(221, 222, 0, .35), 0 0 24px rgba(221, 222, 0, .35); } }
 @media (prefers-reduced-motion: reduce) { .field--filled input, .field--filled select, .field--filled textarea { animation: none; border-color: var(--neon); } }
 
+/* Intro del faro: sin barra de arriba; aparece al terminar */
+.header { transition: opacity .5s; }
+.is-intro .header { opacity: 0; pointer-events: none; }

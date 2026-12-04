@@ -1069,18 +1069,18 @@
 .finale__sticky { background: var(--brick), radial-gradient(ellipse at 50% 45%, #14161a, #000 70%); }
 
 /* (la portada queda sin ladrillo para que se vea la foto) */
-/* chorreado: portada "UN PRIVILEGIO.", Nosotros "LA CALLE.", Productos "CIUDAD.", Contacto "TU ESTILO." */
+/* chorreado: portada "UN PRIVILEGIO.", Productos "CIUDAD.", Contacto "TU ESTILO." */
 .ch-street__title .ln:last-child > span, .tt-weld__w.is-hot, .tt-slide__l--1 > span { position: relative; }
 .tt-weld__m:has(.is-hot), .tt-slide__l--1 { overflow: visible !important; }
-.ch-street__title .ln:last-child > span::after, .tt-weld__w.is-hot::after, .tt-marker__l--1::after, .tt-slide__l--1 > span::after {
+.ch-street__title .ln:last-child > span::after, .tt-weld__w.is-hot::after, .tt-slide__l--1 > span::after {
   content: ''; position: absolute; left: 6%; right: 14%; top: 90%; height: .42em; pointer-events: none;
   background: linear-gradient(var(--dc, var(--neon)), var(--dc, var(--neon))) 8% 0 / 5px 70% no-repeat, linear-gradient(var(--dc, var(--neon)), var(--dc, var(--neon))) 35% 0 / 4px 45% no-repeat, linear-gradient(var(--dc, var(--neon)), var(--dc, var(--neon))) 62% 0 / 6px 90% no-repeat, linear-gradient(var(--dc, var(--neon)), var(--dc, var(--neon))) 88% 0 / 4px 55% no-repeat; border-radius: 0 0 4px 4px;
   transform: scaleY(0); transform-origin: top; animation: drip 1.6s cubic-bezier(.4, 0, .2, 1) 2.6s forwards;
 }
-.tt-weld__w.is-hot::after, .tt-marker__l--1::after, .tt-slide__l--1 > span::after { animation-delay: 1.3s; animation-play-state: paused; }
-.tt-weld[data-in] .tt-weld__w.is-hot::after, .tt-marker[data-in] .tt-marker__l--1::after, .tt-slide[data-in] .tt-slide__l--1 > span::after { animation-play-state: running; }
+.tt-weld__w.is-hot::after, .tt-slide__l--1 > span::after { animation-delay: 1.3s; animation-play-state: paused; }
+.tt-weld[data-in] .tt-weld__w.is-hot::after, .tt-slide[data-in] .tt-slide__l--1 > span::after { animation-play-state: running; }
 @keyframes drip { to { transform: scaleY(1); } }
-@media (prefers-reduced-motion: reduce) { .ch-street__title .ln:last-child > span::after, .tt-weld__w.is-hot::after, .tt-marker__l--1::after, .tt-slide__l--1 > span::after { animation: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ch-street__title .ln:last-child > span::after, .tt-weld__w.is-hot::after, .tt-slide__l--1 > span::after { animation: none; transform: none; } }
 
 
 /* "Hecho para rodar": transición de túnel. Las fotos ya no pasan de lado (la vitrina de
@@ -1135,3 +1135,5 @@
 }
 @media (prefers-reduced-motion: reduce) { .mural__stk, .mural__lbl, .mural__drip { animation: none; } .mural__band { transform: rotate(-35deg); } }
 
+/* Contacto: espacio bajo "TU ESTILO." para que la pintura que chorrea no tape el texto de abajo */
+.tt-slide { margin-bottom: .5em !important; }

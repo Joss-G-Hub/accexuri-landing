@@ -815,6 +815,8 @@ export default function Home({ target }) {
   const [lit, setLit] = useState(() => !(target === 'inicio' && introPending()));
   const [introOn, setIntroOn] = useState(() => !lit);
   const first = useRef(true);
+  // sin intro (o cuando termina), la barra de arriba vuelve a verse
+  useEffect(() => { if (!introOn) document.documentElement.classList.remove('is-intro'); }, [introOn]);
 
   // Si se entra con un enlace a una escena (#/productos…), baja hasta ella.
   useEffect(() => {
