@@ -300,7 +300,6 @@ function Street() {
           <h1 className="ch-street__title">
             {d.title.map((l, i) => <span className="ln" key={i} style={{ '--d': `${2.1 + i * 0.12}s`, '--k': i % 2 ? 1 : -1 }}><span>{l}</span></span>)}
           </h1>
-          <p className="ch-street__text">{d.text}</p>
           <div className="ch-street__cta">
             <a className="btn btn--neon btn--lg" href={to(d.primary.to)} onClick={go(d.primary.to)}>{d.primary.label}</a>
             <a className="ch-link" href={to(d.secondary.to)} onClick={go(d.secondary.to)}>{d.secondary.label} <span aria-hidden="true">→</span></a>

@@ -1046,15 +1046,24 @@
 .is-off, .is-off *, .is-off *::before, .is-off *::after { animation-play-state: paused !important; }
 .speedfx.is-fast::before { animation-play-state: running; }
 
-/* Portada según la hora (data-time lo pone Street): cambia el ambiente, el neón se queda */
-.ch-street__sticky::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.5s; mix-blend-mode: screen; }
-.ch-street .xh__bg, .ch-street .xh__img { transition: filter 1.5s; }
-.ch-street[data-time="manana"] .xh__bg, .ch-street[data-time="manana"] .xh__img { filter: brightness(1.2) saturate(.95) hue-rotate(6deg); }
-.ch-street[data-time="manana"] .ch-street__sticky::after { opacity: 1; background: radial-gradient(ellipse 55% 65% at 85% 5%, rgba(190, 225, 255, .3), transparent 60%); }
-.ch-street[data-time="dia"] .xh__bg, .ch-street[data-time="dia"] .xh__img { filter: brightness(1.25) sepia(.15); }
-.ch-street[data-time="dia"] .ch-street__sticky::after { opacity: 1; background: radial-gradient(ellipse 55% 65% at 85% 5%, rgba(255, 225, 160, .35), transparent 60%); }
-.ch-street[data-time="tarde"] .xh__bg, .ch-street[data-time="tarde"] .xh__img { filter: brightness(1.1) saturate(1.25) sepia(.3) hue-rotate(-14deg); }
-.ch-street[data-time="tarde"] .ch-street__sticky::after { opacity: 1; background: linear-gradient(200deg, rgba(234, 147, 52, .45), rgba(150, 60, 60, .18) 45%, transparent 75%); }
+/* Portada en neón (sin turquesa): la moto completa a la derecha y la X con la misma
+   foto alineada (no la agranda), más brillante. Al bajar, la X crece y entras a la moto.
+   Según la hora (data-time) solo cambia un poco la luz de la foto de fondo. */
+.ch-street__sticky { justify-content: center; }
+.ch-street__copy { padding: calc(var(--header-h) + 10px) 0 40px; }
+.ch-street__sticky::before { background: linear-gradient(90deg, rgba(0, 0, 0, .85) 0%, rgba(0, 0, 0, .3) 38%, transparent 55%), linear-gradient(0deg, #000 0%, transparent 22%); }
+.xh__bg {
+  left: auto; right: 0; width: 72%; object-position: 45% 40%;
+  transform: none; filter: grayscale(1) sepia(1) saturate(6) hue-rotate(22deg) brightness(var(--bgl, .5)) contrast(1.3);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 30%); mask: linear-gradient(90deg, transparent, #000 30%);
+}
+.xh__img { inset: auto; left: 6vw; top: -4vh; width: 72vw; height: 100vh; object-position: 45% 40%; filter: grayscale(1) sepia(1) saturate(6) hue-rotate(22deg) brightness(1.35) contrast(1.3); }
+.is-lit .xh__img { animation: none; }
+.xh__tint { display: none; }
+.xh__glow { opacity: .3; }
+.ch-street[data-time="manana"] { --bgl: .56; }
+.ch-street[data-time="dia"] { --bgl: .62; }
+.ch-street[data-time="tarde"] { --bgl: .54; }
 
 /* =========================================================
    Estilo urbano: pared de ladrillo detrás de las escenas y
@@ -1137,3 +1146,7 @@
 
 /* Contacto: espacio bajo "TU ESTILO." para que la pintura que chorrea no tape el texto de abajo */
 .tt-slide { margin-bottom: .5em !important; }
+@media (max-width: 900px) {
+  .xh__bg { width: 100%; object-position: 58% 40%; -webkit-mask: linear-gradient(0deg, transparent 8%, #000 40%); mask: linear-gradient(0deg, transparent 8%, #000 40%); }
+  .xh__img { left: 30vw; top: -9vh; width: 100vw; height: 100vh; object-position: 58% 40%; }
+}
