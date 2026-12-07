@@ -118,7 +118,7 @@ ul { padding: 0; list-style: none; }
 /* ---------- Footer: una línea, como los créditos al final de un video ---------- */
 .footer { background: var(--negro); border-top: 1px solid var(--borde); }
 .footer__row {
-  width: min(var(--container), 100% - 48px); margin: 0 auto; padding: 22px 230px 26px 0; /* a la derecha quedan "Modo cine" y el botón de volver arriba */
+  width: min(var(--container), 100% - 48px); margin: 0 auto; padding: 22px 70px 26px 0; /* a la derecha queda el botón de volver arriba */
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px;
   font-family: var(--f-display); font-weight: 600; font-size: 12px; letter-spacing: .06em; color: var(--texto-suave);
 }
@@ -351,3 +351,5 @@ body.no-scroll .totop { display: none; }
 
 /* En modo cine, al terminar solo queda "Volver a ver" (abajo): se oculta "Volver a empezar" */
 .is-cine .finale__again { visibility: hidden; }
+
+.footer__credit { color: var(--texto-suave); opacity: 1; }

@@ -19,14 +19,6 @@ export default function CinemaMode() {
   const [scene, setScene] = useState('');
   const [prog, setProg] = useState(0);
   const loop = useRef(false);
-  // el botón de la esquina solo aparece al salir de la portada (ahí ya está "Ver como película")
-  const [fab, setFab] = useState(false);
-  useEffect(() => {
-    const on = () => setFab(window.scrollY > window.innerHeight * 0.8);
-    on();
-    window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
   const y = useRef(0);
 
   const stop = useCallback(() => setMode('off'), []);
@@ -94,11 +86,6 @@ export default function CinemaMode() {
 
   return createPortal(
     <>
-      {mode === 'off' && !reduce() && (
-        <button type="button" className={`cine-fab${fab ? ' is-on' : ''}`} onClick={start} tabIndex={fab ? 0 : -1}>
-          <span aria-hidden="true">▶</span> Modo cine
-        </button>
-      )}
       {mode !== 'off' && (
         <div className={`cine is-${mode}`}>
           <div className="cine__top" onClick={toggle} />

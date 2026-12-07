@@ -130,7 +130,13 @@ export const HOME = {
     text: 'Accesorios para motos que combinan estética, funcionalidad y precio justo.',
     primary: { label: 'Ver productos', to: 'productos' },
     secondary: { label: 'Dónde comprar', to: 'contacto' },
-    image: photo('calleNoche'),
+    // capas del banner de portada (public/img/portada)
+    banner: {
+      fondo: 'img/portada/fondo.webp',
+      x: 'img/portada/x.webp',
+      modelo: 'img/portada/modelo.webp',
+      punos: ['img/portada/puno-dorado.webp', 'img/portada/puno-rojo.webp', 'img/portada/puno-verde.webp'],
+    },
   },
   about: {
     id: 'nosotros', label: 'Nosotros', fx: 'drop', sky: '#153C4A',
@@ -151,6 +157,12 @@ export const HOME = {
   products: {
     id: 'productos', label: 'Productos', fx: 'boxes', sky: '#DDDE00',
     title: 'Repuestos que mueven la ciudad.',
+  },
+  // Avenida: puente entre Productos y la película. Una moto sin piloto cruza la avenida mientras bajas;
+  // el cielo, las ventanas y los postes cambian según la hora (como la portada).
+  ride: {
+    title: ['Prende la máquina.', 'Prende la ciudad.'],
+    words: ['Enciende', 'Acelera', 'Rueda'],
   },
   // Película horizontal (dentro de Productos): fotos grandes que pasan de lado al bajar.
   film: {
@@ -179,7 +191,7 @@ export const HOME = {
     ],
   },
   community: {
-    id: 'comunidad', label: 'Comunidad', fx: 'scatter', sky: '#EA9334',
+    id: 'comunidad', label: 'Comunidad', fx: 'scatter', sky: '#DDDE00',
     title: 'La calle también es comunidad.',
     events: [
       { title: 'Copa Nacional de Velocidad 2024', place: 'Ecuador', href: 'https://huicheng-global.com/2025/04/24/copa-nacional-ecuador-2024/', photo: photo('eventoCopa') },

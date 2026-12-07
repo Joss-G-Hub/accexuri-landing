@@ -10,7 +10,7 @@ export default function Footer() {
         <a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp {CONTACT.phone}</a>
         <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
         <span>{CONTACT.country}</span>
-        <span className="footer__legal">© 2026 Accexuri · Una marca de Xuri Group</span>
+        <span className="footer__legal">© 2026 Accexuri · Una marca de Xuri Group<span className="footer__credit"> · By: Joselyn Granda</span></span>
       </div>
     </footer>
   );

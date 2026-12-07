@@ -9,6 +9,7 @@ import { goContact } from '../../lib/contact.js';
 import ContactForm from './ContactForm.jsx';
 import Photo from './Photo.jsx';
 import { MarkerTitle, ChromaTitle, WeldTitle, StickerTitle, SlideTitle } from './titles.jsx';
+import RideMoto from './RideMoto.jsx';
 import HeadlightIntro, { introPending } from './HeadlightIntro.jsx';
 import { startCityLights } from './cityLights.js';
 import './home.css';
@@ -254,19 +255,16 @@ function Gate({ c, n }) {
   );
 }
 
-/* La calle: escena de película. La foto de noche en gris y, encima, una X gigante que funciona
-   como ventana: dentro de la X la misma escena se ve a todo color. Al terminar la intro del faro
-   la X se abre; al bajar crece hasta llenar la pantalla (entras a la foto) y el titular se abre. */
-const X_MASK = () => `url(${new URL('marca/isotipo-x.svg', document.baseURI).href})`;
-const TRAILS = [
-  { l: 58, t: 86, w: 42, c: '#DDDE00', s: 3.2, d: 0 },
-  { l: 70, t: 96, w: 32, c: '#74CECA', s: 4.1, d: 1.2 },
-  { l: 44, t: 99, w: 26, c: '#FFFFFF', s: 3.6, d: 2.1 },
-  { l: 82, t: 70, w: 22, c: '#DDDE00', s: 4.6, d: 0.7 },
-];
+/* La calle (portada): el banner de Accexuri armado por capas. Fondo de humo (luces en neón), la X de la
+   marca translúcida girando detrás, la modelo en la moto y dos puños cruzados formando otra X.
+   Al bajar, el fondo se aleja, la modelo sube un poco y, al final, una X neón gigante sale del centro
+   girando y barre la pantalla para pasar a la siguiente parte. */
+// la X de la marca (la misma de public/marca/isotipo-x.svg y del logo)
+const XBOX = '696.71 433.70 15.48 8.24';
+const XPATH = 'M711.89 434H707.88L704.83 436.13L702.64 437.66L697.01 441.64H701.18ZM699.79 434L702.44 436.89L704.3 435.62L703.69 434.95H705.3L706.71 434ZM709.38 441.64L706.74 438.67L704.87 439.97L705.49 440.66H703.88L702.47 441.64Z';
 // Momento del día según la hora de quien visita: la portada cambia de ambiente
-// (mañana fría y clara, mediodía cálido, atardecer naranja, noche neón) sin perder el neón.
-const momentOf = (h) => (h >= 6 && h < 11 ? 'manana' : h >= 11 && h < 16 ? 'dia' : h >= 16 && h < 19 ? 'tarde' : 'noche');
+// (mañana con luz azul fría, tarde con reflejo naranja, noche neón) sin perder el neón.
+const momentOf = (h) => (h >= 6 && h < 12 ? 'manana' : h >= 12 && h < 19 ? 'tarde' : 'noche');
 function useClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -278,27 +276,26 @@ function useClock() {
 
 function Street() {
   const d = HOME.street;
-  const [mask] = useState(X_MASK);
   const now = useClock();
   const hhmm = now.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', hour12: false });
   return (
     <section className="ch ch-street" data-pin data-chapter={d.label} data-time={momentOf(now.getHours())}>
       <div className="ch-street__sticky">
-        <div className="xh" aria-hidden="true">
-          <Photo p={d.image} className="xh__bg" loading="eager" />
-          <span className="xh__glow" style={{ WebkitMaskImage: mask, maskImage: mask }} />
-          <div className="xh__win" style={{ WebkitMaskImage: mask, maskImage: mask }}>
-            <Photo p={d.image} className="xh__img" loading="eager" />
-            <span className="xh__tint" />
+        <div className="bn" aria-hidden="true">
+          <img className="bn__bg" src={d.banner.fondo} alt="" loading="eager" fetchPriority="high" decoding="async" />
+          <img className="bn__x" src={d.banner.x} alt="" loading="eager" decoding="async" />
+          <img className="bn__model" src={d.banner.modelo} alt="" loading="eager" fetchPriority="high" decoding="async" />
+          {/* puños cruzados en X (dorado y rojo) y el verde debajo */}
+          <div className="bn__cross">
+            <img className="bn__pu bn__pu--1" src={d.banner.punos[0]} alt="" decoding="async" />
+            <img className="bn__pu bn__pu--2" src={d.banner.punos[1]} alt="" decoding="async" />
+            <img className="bn__pu bn__pu--3" src={d.banner.punos[2]} alt="" decoding="async" />
           </div>
-          {TRAILS.map((t, i) => (
-            <i key={i} className="xh__trail" style={{ left: `${t.l}%`, top: `${t.t}%`, width: `${t.w}vw`, '--c': t.c, '--s': `${t.s}s`, '--dl': `${t.d}s` }} />
-          ))}
           <span className="xh__rec"><b /> Grabando · La calle · {hhmm}</span>
         </div>
         <div className="ch-street__copy">
           <h1 className="ch-street__title">
-            {d.title.map((l, i) => <span className="ln" key={i} style={{ '--d': `${2.1 + i * 0.12}s`, '--k': i % 2 ? 1 : -1 }}><span>{l}</span></span>)}
+            {d.title.map((l, i) => <span className="ln" key={i} style={{ '--d': `${2.1 + i * 0.12}s` }}><span>{l}</span></span>)}
           </h1>
           <div className="ch-street__cta">
             <a className="btn btn--neon btn--lg" href={to(d.primary.to)} onClick={go(d.primary.to)}>{d.primary.label}</a>
@@ -314,6 +311,9 @@ function Street() {
           <span aria-hidden="true">▶</span>
         </button>
         <div className="ch-street__scroll" aria-hidden="true"><i /></div>
+        {/* salida: X neón gigante que barre la pantalla; detrás, una X oscura que la cierra */}
+        <svg className="bn__sweep" viewBox={XBOX} aria-hidden="true"><path d={XPATH} /></svg>
+        <svg className="bn__sweep bn__sweep--dark" viewBox={XBOX} aria-hidden="true"><path d={XPATH} /></svg>
       </div>
     </section>
   );
@@ -611,6 +611,41 @@ function ProductsScene() {
 }
 
 /* Película: fotos grandes que pasan de lado mientras bajas (la sección se queda fija) */
+/* Avenida: puente entre Productos y la película. Una moto sin piloto cruza la avenida mientras bajas
+   (ruedas, línea de la pista y edificios se mueven con --p). La frase y las tres palabras se prenden
+   en orden. Cielo, ventanas, postes y faro cambian con la hora, igual que la portada. */
+function RideScene() {
+  const d = HOME.ride;
+  const now = useClock();
+  return (
+    <section className="ride" data-pin data-time={momentOf(now.getHours())} aria-label={d.title.join(' ')}>
+      <div className="ride__sticky">
+        <div className="ride__sky" aria-hidden="true" />
+        <div className="ride__lay ride__far" aria-hidden="true" />
+        <div className="ride__lay ride__win" aria-hidden="true" />
+        <div className="ride__lay ride__poles" aria-hidden="true" />
+        <div className="ride__lay ride__lamps" aria-hidden="true" />
+        <span className="ride__tl" aria-hidden="true" />
+        <div className="ride__road" aria-hidden="true" />
+        <span className="ride__curb" aria-hidden="true" />
+        <span className="ride__lane" aria-hidden="true" />
+        <div className="ride__bike" aria-hidden="true">
+          <span className="ride__smoke" /><span className="ride__smoke" />
+          <span className="ride__trail" /><span className="ride__beam" />
+          <RideMoto />
+        </div>
+        <h3 className="ride__title">
+          <span className="ride__t1">{d.title[0]}</span>
+          <em className="ride__t2">{d.title[1]}</em>
+        </h3>
+        <p className="ride__words">
+          {d.words.map((w, i) => <b key={w} style={{ '--k': i }}>{w}</b>)}
+        </p>
+      </div>
+    </section>
+  );
+}
+
 function Film() {
   const d = HOME.film;
   return (
@@ -840,6 +875,7 @@ export default function Home({ target }) {
       <Levels />
       <Gate c={HOME.products} n={3} />
       <ProductsScene />
+      <RideScene />
       <Film />
       <Gate c={HOME.rider} n={4} />
       <RiderDay />
