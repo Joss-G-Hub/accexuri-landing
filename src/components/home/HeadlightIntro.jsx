@@ -74,7 +74,8 @@ export default function HeadlightIntro({ onLit, onDone }) {
         <span className="hi__reflector" />
         <span className="hi__led" />
         <span className="hi__lens" />
-        <img className="hi__x" src="marca/isotipo-x.svg" alt="" />
+        {/* centro del faro encendido con la X de la marca en negro, recta y sin estirarse */}
+        <span className="hi__xw"><span className="hi__x" /></span>
       </div>
       <p className="hi__word">Enciende tu estilo</p>
       <span className="hi__flood" />
