@@ -181,7 +181,7 @@ export const HOME = {
     title: ['El estilo', 'no debe ser', 'un privilegio.'],
     text: 'Accesorios para motos que combinan estética, funcionalidad y precio justo.',
     primary: { label: 'Ver productos', to: 'productos' },
-    secondary: { label: 'Dónde comprar', to: 'contacto' },
+    secondary: { label: 'Conócenos', to: 'nosotros' },
     // capas del banner de portada (public/img/portada)
     banner: {
       fondo: 'img/portada/fondo.webp',
