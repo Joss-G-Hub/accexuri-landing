@@ -71,6 +71,57 @@ export const CONTACT = {
   country: 'Ecuador',
 };
 
+// ---------- Footer ----------
+// Redes sociales de Accexuri: pega aquí el enlace de cada una. Mientras esté vacío, el ícono se ve pero no lleva a ningún lado.
+export const SOCIAL = [
+  { id: 'instagram', label: 'Instagram', url: '' },
+  { id: 'facebook', label: 'Facebook', url: '' },
+  { id: 'tiktok', label: 'TikTok', url: '' },
+];
+// Página de la empresa (enlace "Una marca de XuriSA" del footer).
+export const XURISA_URL = 'https://xurisa.com/';
+// Menú del footer: escenas del inicio + Dónde comprar.
+export const FOOTER_NAV = [
+  { id: 'inicio', label: 'Inicio' },
+  { id: 'nosotros', label: 'Nosotros' },
+  { id: 'productos', label: 'Productos' },
+  { id: 'comunidad', label: 'Comunidad' },
+  { id: 'donde-comprar', label: 'Dónde comprar' },
+  { id: 'contacto', label: 'Contacto' },
+];
+
+// ---------- Textos legales ----------
+// BORRADOR: base escrita según la Ley Orgánica de Protección de Datos Personales del Ecuador (LOPDP).
+// Antes de publicar, que Xuri / su abogado los revise y completen los datos de la empresa (RUC, dirección).
+export const LEGAL = {
+  updated: 'Diciembre de 2026',
+  privacidad: {
+    title: 'Política de Privacidad',
+    intro: 'En Accexuri, marca de Importadora Xuri S.A. (XuriSA), cuidamos los datos que nos compartes. Aquí te contamos qué datos recogemos, para qué los usamos y qué derechos tienes.',
+    sections: [
+      { h: '1. Responsable de tus datos', p: ['Importadora Xuri S.A. (XuriSA), con domicilio en Ecuador, es la responsable del tratamiento de los datos que se recogen en este sitio.', 'Para cualquier consulta sobre tus datos puedes escribirnos a comercioxurisa@gmail.com.'] },
+      { h: '2. Qué datos recogemos', p: ['Formulario de contacto: nombre, correo, teléfono (si lo das) y el mensaje que escribes.', 'Buscador de distribuidores: el producto que buscas y la provincia y ciudad que eliges.', 'Datos de navegación: cookies necesarias para que el sitio funcione y, solo si lo aceptas, cookies para entender cómo se usa la página.'] },
+      { h: '3. Para qué los usamos', p: ['Responder tus mensajes y solicitudes.', 'Conectarte con distribuidores autorizados de tu ciudad cuando lo pides.', 'Atender solicitudes de locales que quieren ser distribuidores.', 'Mejorar el sitio con estadísticas de uso, solo si aceptaste esas cookies.'] },
+      { h: '4. Base legal', p: ['Usamos tus datos porque nos das tu consentimiento al enviar un formulario o al marcar la casilla de aceptación, y para atender lo que nos pides.'] },
+      { h: '5. Con quién los compartimos', p: ['No vendemos tus datos. Solo los compartimos con distribuidores autorizados de Accexuri cuando tú lo solicitas, y con proveedores técnicos que nos ayudan a operar el sitio, que deben protegerlos igual que nosotros.'] },
+      { h: '6. Cuánto tiempo los guardamos', p: ['Guardamos tus datos solo el tiempo necesario para atender tu solicitud o mientras lo exija la ley. Después se eliminan o se anonimizan.'] },
+      { h: '7. Tus derechos', p: ['Según la LOPDP puedes pedir acceso, rectificación, actualización, eliminación, oposición, portabilidad y suspensión del tratamiento de tus datos, y retirar tu consentimiento en cualquier momento.', 'Para hacerlo, escríbenos a comercioxurisa@gmail.com indicando tu nombre y qué necesitas. También puedes acudir a la Superintendencia de Protección de Datos Personales.'] },
+      { h: '8. Seguridad', p: ['Aplicamos medidas técnicas y organizativas razonables para proteger tus datos contra pérdida, acceso no autorizado o mal uso.'] },
+      { h: '9. Cambios', p: ['Si cambiamos esta política, publicaremos la nueva versión en esta página con su fecha de actualización.'] },
+    ],
+  },
+  cookies: {
+    title: 'Política de Cookies',
+    intro: 'Las cookies son pequeños archivos que el navegador guarda cuando visitas una página. Aquí te explicamos cuáles usamos y cómo puedes controlarlas.',
+    sections: [
+      { h: '1. Cookies necesarias', p: ['Hacen que el sitio funcione y no se pueden desactivar: por ejemplo, recordar tu elección sobre cookies y el límite diario del buscador de distribuidores. Se guardan en tu propio navegador.'] },
+      { h: '2. Cookies de estadística', p: ['Solo se activan si eliges "Aceptar". Nos ayudan a saber qué partes de la página se visitan más para mejorarla. No te identifican personalmente.'] },
+      { h: '3. Cómo cambiar tu elección', p: ['Puedes cambiar tu elección cuando quieras con el botón "Configurar cookies" de esta página, o borrar las cookies desde la configuración de tu navegador.'] },
+      { h: '4. Más información', p: ['Para saber cómo tratamos tus datos, revisa nuestra Política de Privacidad o escríbenos a comercioxurisa@gmail.com.'] },
+    ],
+  },
+};
+
 // Dirección a la que se envía el formulario (por ejemplo un endpoint de Formspree,
 // Getform o el backend de la empresa). Mientras esté vacía, el formulario funciona
 // en modo demostración: valida los datos y muestra el mensaje de éxito sin enviar nada.

@@ -10,6 +10,8 @@ import HighBeam from './components/HighBeam.jsx';
 import CinemaMode from './components/CinemaMode.jsx';
 import Home from './components/home/Home.jsx';
 import DealersPage from './components/DealersPage.jsx';
+import LegalPage from './components/LegalPage.jsx';
+import CookieBanner from './components/CookieBanner.jsx';
 import { NAV } from './data/content.js';
 import { useRoute } from './lib/router.js';
 import { useMotion } from './lib/motion.js';
@@ -17,9 +19,9 @@ import { usePageTransition } from './lib/transition.js';
 
 // El sitio es una sola experiencia de scroll. #/nosotros, #/productos… no son páginas:
 // muestran el mismo recorrido y bajan hasta esa escena.
-// Son pantallas aparte la de Dónde comprar (#/donde-comprar) y la 404; al enviar el formulario sale un aviso, sin cambiar de página.
+// Son pantallas aparte Dónde comprar (#/donde-comprar), Privacidad (#/privacidad), Cookies (#/cookies) y la 404; al enviar el formulario sale un aviso, sin cambiar de página.
 const SCENES = ['inicio', ...NAV.map((n) => n.id)];
-const PAGE_IDS = [...SCENES, 'donde-comprar'];
+const PAGE_IDS = [...SCENES, 'donde-comprar', 'privacidad', 'cookies'];
 
 export default function App() {
   const target = useRoute(PAGE_IDS);
@@ -33,7 +35,11 @@ export default function App() {
       ? 'Página no encontrada | Accexuri'
       : route === 'donde-comprar'
         ? 'Dónde comprar · Distribuidores oficiales | Accexuri'
-        : 'Accexuri — Accessories World | Accesorios para motos';
+        : route === 'privacidad'
+          ? 'Política de Privacidad | Accexuri'
+          : route === 'cookies'
+            ? 'Política de Cookies | Accexuri'
+            : 'Accexuri — Accessories World | Accesorios para motos';
   }, [route]);
 
   return (
@@ -44,11 +50,12 @@ export default function App() {
       <FX />
       <Header />
       <main id="contenido" key={route} className="page">
-        {route === 'inicio' ? <Home target={target} /> : route === 'donde-comprar' ? <DealersPage /> : <NotFound />}
+        {route === 'inicio' ? <Home target={target} /> : route === 'donde-comprar' ? <DealersPage /> : route === 'privacidad' || route === 'cookies' ? <LegalPage id={route} /> : <NotFound />}
       </main>
       <Footer />
       <BackToTop />
       <HighBeam />
+      <CookieBanner />
       {route === 'inicio' && <CinemaMode />}
     </>
   );
