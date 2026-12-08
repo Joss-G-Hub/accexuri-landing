@@ -1323,7 +1323,7 @@
 .dp__grid { display: grid; grid-template-columns: 440px 1fr; gap: 28px; align-items: start; }
 .dp__card { background: #14151a; border: 1px solid #26282d; padding: 24px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%); }
 .dp__quota { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; font-family: var(--f-display); font-weight: 800; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #999; }
-.dp__quota b { color: #fff; }
+.dp__quota b { color: #fff; white-space: nowrap; } /* "2 DE 2" no se parte en el celular */
 .dp__dots { display: flex; gap: 5px; }
 .dp__dots i { width: 28px; height: 7px; background: var(--neon); clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%); }
 .dp__dots i.is-used { background: #2c2e33; }

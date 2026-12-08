@@ -71,7 +71,7 @@ export default function DealersPage() {
 
           <div className="dp__step"><span className="dp__n">1</span><div>
             <label htmlFor="dp-prod">¿Qué producto te interesa?</label>
-            <input id="dp-prod" value={prod} onChange={(e) => setProd(e.target.value)} placeholder="Ej: casco, kit de arrastre, intercomunicador" />
+            <input id="dp-prod" value={prod} onChange={(e) => setProd(e.target.value)} placeholder="Ej: casco, kit de arrastre" />
           </div></div>
 
           <div className="dp__step"><span className="dp__n">2</span><div>
@@ -82,7 +82,7 @@ export default function DealersPage() {
                 {Object.keys(PROVINCIAS).map((p) => <option key={p}>{p}</option>)}
               </select>
               <select aria-label="Ciudad" value={city} disabled={!prov} onChange={(e) => setCity(e.target.value)}>
-                <option value="">{prov ? 'Ciudad' : 'Primero la provincia'}</option>
+                <option value="">Ciudad</option>
                 {(PROVINCIAS[prov] || []).map((c) => <option key={c}>{c}</option>)}
               </select>
             </div>
