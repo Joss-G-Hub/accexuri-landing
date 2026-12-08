@@ -10,6 +10,7 @@ import ContactForm from './ContactForm.jsx';
 import Photo from './Photo.jsx';
 import { MarkerTitle, ChromaTitle, WeldTitle, StickerTitle, SlideTitle } from './titles.jsx';
 import RideMoto from './RideMoto.jsx';
+import { initDrips } from '../../lib/drips.js';
 import EcuadorMap, { porCiudad } from './EcuadorMap.jsx';
 import { DISTRIBUIDORES } from '../../data/distribuidores.js';
 import HeadlightIntro, { introPending } from './HeadlightIntro.jsx';
@@ -913,6 +914,7 @@ export default function Home({ target }) {
   const readRef = useRef(null);
   const active = useRide(tachRef, readRef);
   useSpeed();
+  useEffect(() => initDrips(), []); // gotas de pintura en las palabras resaltadas (src/lib/drips.js)
   const [asphalt] = useState(makeAsphalt);
   // "lit": la portada empieza su animación cuando termina la intro del faro.
   const [lit, setLit] = useState(() => !(target === 'inicio' && introPending()));

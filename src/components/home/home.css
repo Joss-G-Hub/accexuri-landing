@@ -1203,18 +1203,38 @@
 .finale__sticky { background: var(--brick), radial-gradient(ellipse at 50% 45%, #14161a, #000 70%); }
 
 /* (la portada queda sin ladrillo para que se vea la foto) */
-/* chorreado: portada "UN PRIVILEGIO.", Productos "CIUDAD.", Contacto "TU ESTILO." */
+/* ---------- Pintura que chorrea (gotas R2): portada "UN PRIVILEGIO.", Productos "CIUDAD.", Contacto "TU ESTILO." ----------
+   Las gotas las arma src/lib/drips.js (un SVG dentro de cada palabra). Esperan a que entre el título. */
 .ch-street__title .ln:last-child > span, .tt-weld__w.is-hot, .tt-slide__l--1 > span { position: relative; }
 .tt-weld__m:has(.is-hot), .tt-slide__l--1 { overflow: visible !important; }
-.ch-street__title .ln:last-child > span::after, .tt-weld__w.is-hot::after, .tt-slide__l--1 > span::after {
-  content: ''; position: absolute; left: 6%; right: 14%; top: 90%; height: .42em; pointer-events: none;
-  background: linear-gradient(var(--dc, var(--neon)), var(--dc, var(--neon))) 8% 0 / 5px 70% no-repeat, linear-gradient(var(--dc, var(--neon)), var(--dc, var(--neon))) 35% 0 / 4px 45% no-repeat, linear-gradient(var(--dc, var(--neon)), var(--dc, var(--neon))) 62% 0 / 6px 90% no-repeat, linear-gradient(var(--dc, var(--neon)), var(--dc, var(--neon))) 88% 0 / 4px 55% no-repeat; border-radius: 0 0 4px 4px;
-  transform: scaleY(0); transform-origin: top; animation: drip 1.6s cubic-bezier(.4, 0, .2, 1) 2.6s forwards;
+/* portada: la última línea se recorta mientras sube; cuando termina de subir se abre para que se vean las gotas */
+.is-lit .ch-street__title .ln:last-child { animation: ln-open 0s linear 2.4s forwards; }
+@keyframes ln-open { to { overflow: visible; } }
+@media (prefers-reduced-motion: reduce) { .ch-street__title .ln:last-child { overflow: visible; } }
+.drips { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; fill: var(--neon); -webkit-text-fill-color: var(--neon); -webkit-text-stroke: 0; text-shadow: none; filter: none; }
+.drips .dr { transform-box: fill-box; transform-origin: top; transform: scaleY(0); animation: drip-grow var(--t) cubic-bezier(.45, 0, .2, 1) calc(var(--d0) + var(--d)) forwards paused; }
+.drips .db { animation: drip-tip var(--t) cubic-bezier(.45, 0, .2, 1) calc(var(--d0) + var(--d)) forwards paused; }
+.drips .dg { fill: #fff; -webkit-text-fill-color: #fff; opacity: 0; animation: drip-tip var(--t) cubic-bezier(.45, 0, .2, 1) calc(var(--d0) + var(--d)) forwards paused, drip-gloss .4s calc(var(--d0) + var(--d)) forwards paused; }
+.drips .de { opacity: 0; animation: drip-gloss .2s calc(var(--d0) + var(--d)) forwards paused; --go: 1; }
+.drips .df { opacity: 0; transform-box: fill-box; transform-origin: center; animation: drip-fall 2.8s cubic-bezier(.5, 0, 1, 1) calc(var(--d0) + var(--fd)) infinite paused; }
+.is-lit .ch-street__title .drips *, .tt-weld[data-in] .drips *, .tt-slide[data-in] .drips * { animation-play-state: running; }
+.drips.is-still .dr, .drips.is-still .db, .drips.is-still .dg, .drips.is-still .de { animation-duration: .01s; animation-delay: 0s; } /* al cambiar el tamaño de pantalla: sin repetir la animación */
+@keyframes drip-grow { to { transform: scaleY(1); } }
+@keyframes drip-tip { to { transform: translateY(var(--L)); } }
+@keyframes drip-gloss { to { opacity: var(--go, .55); } }
+@keyframes drip-fall {
+  0% { opacity: 0; transform: translateY(var(--L)) scale(.5); }
+  10% { opacity: 1; transform: translateY(var(--L)) scale(1); }
+  55% { opacity: 1; transform: translateY(calc(var(--L) + 120px)) scaleY(1.2); }
+  56%, 100% { opacity: 0; transform: translateY(calc(var(--L) + 120px)); }
 }
-.tt-weld__w.is-hot::after, .tt-slide__l--1 > span::after { animation-delay: 1.3s; animation-play-state: paused; }
-.tt-weld[data-in] .tt-weld__w.is-hot::after, .tt-slide[data-in] .tt-slide__l--1 > span::after { animation-play-state: running; }
-@keyframes drip { to { transform: scaleY(1); } }
-@media (prefers-reduced-motion: reduce) { .ch-street__title .ln:last-child > span::after, .tt-weld__w.is-hot::after, .tt-slide__l--1 > span::after { animation: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .drips .dr { animation: none; transform: none; }
+  .drips .db { animation: none; transform: translateY(var(--L)); }
+  .drips .dg { animation: none; opacity: .55; transform: translateY(var(--L)); }
+  .drips .de { animation: none; opacity: 1; }
+  .drips .df { display: none; }
+}
 
 
 /* "Hecho para rodar": transición de túnel. Las fotos ya no pasan de lado (la vitrina de
