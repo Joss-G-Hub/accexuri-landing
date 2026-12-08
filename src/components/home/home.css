@@ -1317,8 +1317,8 @@
 .dp { min-height: 100svh; padding: calc(var(--header-h) + 16px) 6vw 80px; background: radial-gradient(ellipse at 85% 0%, rgba(221, 222, 0, .07), transparent 50%), #0b0c0f; color: #fff; }
 .dp__back { font-family: var(--f-display); font-weight: 700; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--neon); text-decoration: none; }
 .dp__kick { margin: 22px 0 0; font-family: var(--f-display); font-weight: 800; font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: var(--neon); }
-.dp__title { margin: 8px 0; font-family: var(--f-impact); font-weight: 400; text-transform: uppercase; font-size: clamp(44px, 6vw, 90px); line-height: .95; }
-.dp__title em { font-style: normal; background: var(--neon); color: var(--negro); padding: 0 .15em; clip-path: polygon(.2em 0, 100% 0, calc(100% - .2em) 100%, 0 100%); }
+.dp__title { margin: 8px 0 22px; font-family: var(--f-impact); font-weight: 400; text-transform: uppercase; font-size: clamp(44px, 6vw, 90px); line-height: 1.05; }
+.dp__title em { display: inline-block; font-style: normal; line-height: 1; background: var(--neon); color: var(--negro); padding: .06em .18em .02em; clip-path: polygon(.2em 0, 100% 0, calc(100% - .2em) 100%, 0 100%); } /* bloque neón del tamaño justo de la palabra: no baja sobre el texto */
 .dp__lead { color: #aeb0b4; max-width: 62ch; line-height: 1.6; margin: 0 0 30px; }
 .dp__grid { display: grid; grid-template-columns: 440px 1fr; gap: 28px; align-items: start; }
 .dp__card { background: #14151a; border: 1px solid #26282d; padding: 24px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%); }
