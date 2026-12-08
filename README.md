@@ -21,24 +21,6 @@ Recorrido: intro con el faro → portada (la modelo y los puños reaccionan al m
 
 Todo el movimiento está hecho sin librerías (CSS y canvas). Si el sistema tiene activado "reducir movimiento", la página se muestra quieta.
 
-## Dónde cambiar las cosas
-
-| Qué | Archivo |
-|---|---|
-| Textos, redes sociales, WhatsApp, textos legales | `src/data/content.js` |
-| Lista de distribuidores y límite de búsquedas | `src/data/distribuidores.js` |
-| Escenas del inicio | `src/components/home/Home.jsx` y `home.css` |
-| Pie de página | `src/components/Footer.jsx` |
-| Imágenes | `public/img/` |
-
-## Pendiente
-
-- Lista real de distribuidores (hoy hay datos de ejemplo).
-- Enlaces de redes sociales y número de WhatsApp.
-- Revisión de los textos de Privacidad y Cookies por Xuri o su abogado.
-- Conectar el formulario de contacto a un correo (hoy está en modo demo).
-- Panel de administrador para distribuidores.
-
 ## Estructura
 
 ```
