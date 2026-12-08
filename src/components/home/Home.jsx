@@ -9,7 +9,6 @@ import { goContact } from '../../lib/contact.js';
 import ContactForm from './ContactForm.jsx';
 import Photo from './Photo.jsx';
 import { MarkerTitle, ChromaTitle, WeldTitle, StickerTitle, SlideTitle } from './titles.jsx';
-import RideMoto from './RideMoto.jsx';
 import { initDrips } from '../../lib/drips.js';
 import EcuadorMap, { porCiudad } from './EcuadorMap.jsx';
 import { DISTRIBUIDORES } from '../../data/distribuidores.js';
@@ -651,26 +650,89 @@ function ProductsScene() {
 /* Avenida: puente entre Productos y la película. Una moto sin piloto cruza la avenida mientras bajas
    (ruedas, línea de la pista y edificios se mueven con --p). La frase y las tres palabras se prenden
    en orden. Cielo, ventanas, postes y faro cambian con la hora, igual que la portada. */
+// La moto cruza sola (~5 s, mueve --p de 0 a 1).
+// Bajando: al asomarse la escena, la página se centra sola en ella y se queda quieta hasta que la moto sale;
+// después se puede seguir bajando. Subiendo: la moto cruza sin detener la página.
+// Si sales de la escena y vuelves a entrar, se repite. Con "reducir movimiento" queda quieta y no se detiene nada.
+function useRideAuto(ref, ms = 5200) {
+  useEffect(() => {
+    const el = ref.current;
+    const scene = el && el.firstElementChild;
+    if (!scene) return undefined;
+    if (reduceMotion()) { el.style.setProperty('--p', '.5'); return undefined; }
+    let raf = 0, t0 = 0, played = false, locked = false, target = 0, lastY = window.scrollY, wait = 0;
+    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2) * 0.35 + t * 0.65; // arranca y frena suave
+    const stop = (e) => { if (locked) e.preventDefault(); };
+    const KEYS = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'];
+    const stopKeys = (e) => { if (locked && KEYS.includes(e.key)) e.preventDefault(); };
+    const lock = (on) => {
+      locked = on;
+      const m = on ? 'addEventListener' : 'removeEventListener';
+      window[m]('wheel', stop, { passive: false });
+      window[m]('touchmove', stop, { passive: false });
+      window[m]('keydown', stopKeys);
+    };
+    const run = () => {
+      t0 = 0;
+      const step = (now) => {
+        if (!t0) t0 = now;
+        const t = Math.min(1, (now - t0) / ms);
+        el.style.setProperty('--p', ease(t).toFixed(4));
+        if (t < 1) raf = requestAnimationFrame(step); else { raf = 0; lock(false); }
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const onScroll = () => {
+      const y = window.scrollY, down = y > lastY;
+      lastY = y;
+      if (locked) { if (!wait && Math.abs(y - target) > 2) window.scrollTo({ top: target, behavior: 'instant' }); return; } // la barra tampoco mueve la página
+      const r = scene.getBoundingClientRect(), vh = window.innerHeight;
+      if (r.bottom < 0 || r.top > vh) { if (played && !raf) { played = false; el.style.setProperty('--p', '0'); } return; } // salió: se puede repetir
+      if (played) return;
+      if (down && r.top < vh * 0.6 && r.top > 0) { // bajando: centrar la escena y detener la página mientras pasa la moto
+        played = true;
+        target = Math.round(y + r.top);
+        lock(true);
+        window.scrollTo({ top: target, behavior: 'smooth' });
+        wait = window.setTimeout(() => { wait = 0; window.scrollTo({ top: target, behavior: 'instant' }); run(); }, 700);
+      } else if (r.top <= vh * 0.4 && r.bottom >= vh * 0.6) { // ya está en pantalla (subiendo o al cargar): solo la animación
+        played = true;
+        run();
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => { window.removeEventListener('scroll', onScroll); lock(false); clearTimeout(wait); cancelAnimationFrame(raf); };
+  }, [ref, ms]);
+}
+
 function RideScene() {
   const d = HOME.ride;
-  const now = useClock();
+  const ref = useRef(null);
+  useRideAuto(ref);
   return (
-    <section className="ride" data-pin data-time={momentOf(now.getHours())} aria-label={d.title.join(' ')}>
+    <section className="ride" ref={ref} aria-label={d.title.join(' ')}>
       <div className="ride__sticky">
-        <div className="ride__sky" aria-hidden="true" />
-        <div className="ride__lay ride__far" aria-hidden="true" />
-        <div className="ride__lay ride__win" aria-hidden="true" />
-        <div className="ride__lay ride__poles" aria-hidden="true" />
-        <div className="ride__lay ride__lamps" aria-hidden="true" />
-        <span className="ride__tl" aria-hidden="true" />
-        <div className="ride__road" aria-hidden="true" />
-        <span className="ride__curb" aria-hidden="true" />
-        <span className="ride__lane" aria-hidden="true" />
-        <div className="ride__bike" aria-hidden="true">
-          <span className="ride__smoke" /><span className="ride__smoke" />
-          <span className="ride__trail" /><span className="ride__beam" />
-          <RideMoto />
+        {/* calle real de noche; todo lo de encima va pegado a la foto */}
+        <div className="ride__cam" aria-hidden="true">
+          <img className="ride__street" src={d.street} alt="" loading="lazy" decoding="async" />
+          <span className="ride__neon" />
+          {/* moto real (recortada) que entra por la izquierda y sale por la derecha */}
+          <div className="ride__bike">
+            <span className="ride__trail" />
+            <span className="ride__smoke" /><span className="ride__smoke" />
+            <span className="ride__beam" />
+            <span className="ride__shadow" />
+            <img className="ride__moto" src={d.moto} alt="" loading="lazy" decoding="async" />
+            <img className="ride__refl" src={d.moto} alt="" loading="lazy" decoding="async" />
+            <span className="ride__wheel" style={{ left: '15.6%', top: '70.9%' }} />
+            <span className="ride__wheel" style={{ left: '84.5%', top: '71.9%' }} />
+            <span className="ride__hl" />
+          </div>
+          <span className="ride__streak" />
         </div>
+        <span className="ride__rain" aria-hidden="true" />
+        <span className="ride__vig" aria-hidden="true" />
         <h3 className="ride__title">
           <span className="ride__t1">{d.title[0]}</span>
           <em className="ride__t2">{d.title[1]}</em>
