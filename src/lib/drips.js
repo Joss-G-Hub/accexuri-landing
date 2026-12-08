@@ -14,7 +14,7 @@ const TARGETS = [
   { sel: '.tt-slide__l--1 > span', d0: 1.3 },                   // Contacto: "tu estilo."
 ];
 // R2: pocas gotas y finas
-const CFG = { pick: 0.3, L: [12, 26], longL: [34, 46], w: [0.4, 0.55] };
+const CFG = { pick: 0.3, L: [12, 26], longL: [34, 46], w: [0.22, 0.3], max: 0.06 }; // w y max: grosor de la gota
 
 const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
 const rnd = (s) => () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; // siempre las mismas gotas
@@ -75,7 +75,7 @@ function build(word, d0, seed, still) {
   stems(text, fs, `${cs.fontWeight} ${fs}px ${cs.fontFamily}`, cs.letterSpacing, base).forEach((r, j) => {
     if (R() > CFG.pick) return;
     const rw = r[1] - r[0];
-    const w = Math.max(4, Math.min(rw * (CFG.w[0] + R() * (CFG.w[1] - CFG.w[0])), fs * 0.12));
+    const w = Math.max(3, Math.min(rw * (CFG.w[0] + R() * (CFG.w[1] - CFG.w[0])), fs * CFG.max));
     const x = r[0] + rw / 2 + (R() - 0.5) * (rw - w) * 0.6;
     let L = (CFG.L[0] + R() * (CFG.L[1] - CFG.L[0])) * k;
     if (!long && R() < 0.35) { long = 1; L = (CFG.longL[0] + R() * (CFG.longL[1] - CFG.longL[0])) * k; }
@@ -89,7 +89,7 @@ function build(word, d0, seed, still) {
     const rc = el('rect', { x: x - w / 2, y: base - 6, width: w, height: L + 6, rx: w / 2, class: 'dr' });
     rc.setAttribute('style', st);
     g.appendChild(rc);
-    const b = el('circle', { cx: x, cy: base, r: w * 0.78, class: 'db' });
+    const b = el('circle', { cx: x, cy: base, r: w * 0.9, class: 'db' });
     b.setAttribute('style', st);
     g.appendChild(b);
     tips.push({ x, w, st, d, dur });

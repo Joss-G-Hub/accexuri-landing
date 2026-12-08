@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { HOME, LINES, CONTACT, WHATSAPP, ABOUT, COMPARE, PRODUCTS } from '../../data/content.js';
+import { HOME, LINES, ABOUT, COMPARE, PRODUCTS } from '../../data/content.js';
 import { photo } from '../../data/photos.js';
 import { to } from '../../lib/router.js';
 import { setVar, pinProgress } from '../../lib/motion.js';
@@ -323,13 +323,12 @@ function Street() {
           <img className="bn__model" src={d.banner.modelo} alt="" loading="eager" fetchPriority="high" decoding="async" />
           {/* rayas de velocidad: aparecen a los lados cuando el mouse se mueve rápido */}
           <span className="bn__speed" />
-          {/* puños cruzados en X (dorado y rojo) y el verde debajo; al pasar el mouse se agrandan y llevan a Productos */}
-          <a className="bn__cross" href={to('productos')} onClick={go('productos')} tabIndex={-1}>
+          {/* puños cruzados en X (dorado y rojo) y el verde debajo */}
+          <div className="bn__cross">
             <img className="bn__pu bn__pu--1" src={d.banner.punos[0]} alt="" decoding="async" />
             <img className="bn__pu bn__pu--2" src={d.banner.punos[1]} alt="" decoding="async" />
             <img className="bn__pu bn__pu--3" src={d.banner.punos[2]} alt="" decoding="async" />
-            <span className="bn__tip">Puños Xuri · ver productos →</span>
-          </a>
+          </div>
           <span className="xh__rec"><b /> Grabando · La calle · {hhmm}</span>
         </div>
         <div className="ch-street__copy">
@@ -535,7 +534,6 @@ function Levels() {
                     <Photo p={photo(pr.key)} alt={pr.label} className="lp__img" />
                   </span>
                 </span>
-                <figcaption>{pr.label} <b>{it.name}</b></figcaption>
               </figure>
             ))}
           </div>
@@ -885,7 +883,6 @@ function ContactScene() {
     if (!reduceMotion()) window.addEventListener('pointermove', move, { passive: true });
     return () => { io.disconnect(); window.removeEventListener('pointermove', move); };
   }, []);
-  const wa = `https://wa.me/${WHATSAPP.number}?text=${encodeURIComponent(WHATSAPP.message)}`;
   return (
     <section className="ch ch-join" data-progress data-chapter={d.label}>
       <div className="ch-join__left">
@@ -897,11 +894,6 @@ function ContactScene() {
         <div className="ch-join__copy">
           <SlideTitle lines={d.title} className="ch-join__title" />
           <p>{d.text}</p>
-          <ul className="ch-join__contact">
-            <li><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp {CONTACT.phone}</a></li>
-            <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
-            <li>{CONTACT.country}</li>
-          </ul>
         </div>
       </div>
       <ContactForm />

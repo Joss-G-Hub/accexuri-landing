@@ -346,13 +346,9 @@
 .bn__speed { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: calc(var(--sp) * .9);
   background: repeating-linear-gradient(0deg, transparent 0 18px, rgba(221, 222, 0, .35) 18px 20px, transparent 20px 46px, rgba(255, 255, 255, .18) 46px 47px);
   -webkit-mask: linear-gradient(90deg, #000, transparent 40%, transparent 60%, #000); mask: linear-gradient(90deg, #000, transparent 40%, transparent 60%, #000); }
-.bn__cross { z-index: 2; pointer-events: auto; cursor: pointer; transform: translate(calc(var(--mx) * 40px), calc(var(--my) * 26px)); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
-.bn__pu { filter: drop-shadow(0 18px 20px rgba(0, 0, 0, .7)) drop-shadow(0 0 16px rgba(221, 222, 0, .8)); transition: scale .3s; animation: bn-vib .12s steps(2) infinite; }
+.bn__cross { z-index: 2; transform: translate(calc(var(--mx) * 40px), calc(var(--my) * 26px)); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.bn__pu { filter: drop-shadow(0 18px 20px rgba(0, 0, 0, .7)) drop-shadow(0 0 16px rgba(221, 222, 0, .8)); animation: bn-vib .12s steps(2) infinite; }
 @keyframes bn-vib { 50% { margin-left: 2px; margin-top: -1px; } }
-.bn__cross:hover .bn__pu { scale: 1.15; }
-.bn__tip { position: absolute; left: 0; top: clamp(110px, 11vw, 170px); translate: -50% 0; white-space: nowrap; font: 800 11px var(--f-display); letter-spacing: .14em; text-transform: uppercase;
-  background: var(--neon); color: #0b0c0e; padding: 7px 12px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); opacity: 0; transition: opacity .25s; pointer-events: none; }
-.bn__cross:hover .bn__tip { opacity: 1; }
 .ch-street__copy > * { pointer-events: auto; }
 /* salida: X neón gigante que gira y crece desde el centro; detrás llega una X oscura que cubre todo */
 .bn__sweep { position: absolute; z-index: 6; left: 50%; top: 50%; width: 80vmax; height: 43vmax; translate: -50% -50%; fill: var(--neon); pointer-events: none;
@@ -461,8 +457,6 @@
 .lp__layer:first-child { filter: brightness(.15) drop-shadow(0 30px 30px rgba(0, 0, 0, .75)); }
 .lp--wheel .lp__rot { animation-name: lp-wheel; animation-duration: 10s; animation-timing-function: linear; animation-direction: normal; }
 @keyframes lp-wheel { from { transform: rotateY(calc(-20deg + var(--tx, 0) * 40deg)) rotateZ(0deg); } to { transform: rotateY(calc(-20deg + var(--tx, 0) * 40deg)) rotateZ(360deg); } }
-.lp figcaption { position: absolute; left: 50%; bottom: 2%; translate: -50% 0; white-space: nowrap; font-family: var(--f-display); font-weight: 800; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #fff; }
-.lp figcaption b { color: var(--lc); }
 @media (prefers-reduced-motion: reduce) { .lp__rot, .lp__in, .ch-levels__ghost, .ch-levels__desc { animation: none; } .lp__rot { transform: rotateY(-18deg); } }
 /* datos de la línea: entran uno por uno al cambiar */
 .ch-levels__facts { grid-column: 1; grid-row: 1; list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
@@ -619,9 +613,6 @@
 .ch-join__copy { position: relative; z-index: 1; }
 .ch-join__title { font-family: var(--f-impact); font-weight: 400; text-transform: uppercase; font-size: clamp(56px, 6.6vw, 110px); line-height: .88; }
 .ch-join__copy > p { margin-top: 22px; color: var(--texto-suave); font-size: 17px; max-width: 44ch; }
-.ch-join__contact { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--borde); }
-.ch-join__contact li, .ch-join__contact a { font-family: var(--f-display); font-weight: 600; font-size: 14px; color: #fff; text-decoration: none; }
-.ch-join__contact a:hover { color: var(--neon); }
 
 /* ---------- Nosotros: misión y visión (tarjetas que giran) ---------- */
 .ch-bike__mv { grid-column: 1 / -1; grid-row: 4; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
@@ -855,7 +846,7 @@
   100% { -webkit-text-stroke-color: #fff; color: #fff; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .35)); }
 }
 .tt-weld__w.is-hot { /* "ciudad." en neón, con un brillo que la recorre */
-  background: linear-gradient(100deg, var(--neon) 0 40%, #fff 48%, var(--neon) 56% 100%) 0 0 / 300% 0% no-repeat; /* 0% de alto = tubo apagado */
+  background: linear-gradient(100deg, var(--neon) 0 40%, #fff 48%, var(--neon) 56% 100%) 0 0 / 300% 0% repeat-x; /* 0% de alto = tubo apagado; repeat-x: el neón siempre cubre toda la palabra */
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
 .tt-weld[data-in] .tt-weld__w.is-hot { animation: tube-on-hot 1.1s ease-out calc(var(--i) * .22s + .2s) forwards, weld-shine 3.2s linear 2.6s infinite; }
@@ -866,7 +857,7 @@
   45% { -webkit-text-stroke-color: var(--neon); background-size: 300% 0%; }
   100% { -webkit-text-stroke-color: var(--neon); background-size: 300% 100%; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--neon) 45%, transparent)); }
 }
-@keyframes weld-shine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+@keyframes weld-shine { from { background-position: 100% 0; } to { background-position: 0% 0; } } /* el brillo pasa sin dejar letras vacías */
 .tt-weld__l--1::after { /* estela neón debajo de la segunda línea, crece al bajar */
   content: ''; display: block; height: .07em; margin-top: .08em; background: linear-gradient(90deg, transparent, var(--neon) 40%, var(--naranja));
   transform-origin: left; transform: scaleX(calc(.15 + var(--p, 0) * 1.4)); transform: scaleX(min(1, calc(.15 + var(--p, 0) * 1.4)));
@@ -956,7 +947,6 @@
   .ch-rider__title { font-size: 17.5vw; }
   .ch-levels__stage { display: grid; grid-template-columns: 1fr; height: auto; gap: 16px; }
   .ch-levels__duo { grid-column: 1; grid-row: 1; height: 34vh; }
-  .lp figcaption { white-space: normal; width: 100%; text-align: center; font-size: 9px; letter-spacing: .12em; bottom: -2%; }
   .ch-levels__hint { display: none; }
   .ch-levels__hint { position: static; translate: none; text-align: center; grid-row: 2; }
   .ch-levels__facts { grid-column: 1 !important; grid-row: 3 !important; grid-template-columns: 1fr !important; }
