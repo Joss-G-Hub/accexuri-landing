@@ -213,6 +213,8 @@ export const HOME = {
   // Avenida: puente entre Productos y la película. Una moto sin piloto cruza la avenida mientras bajas;
   // el cielo, las ventanas y los postes cambian según la hora (como la portada).
   ride: {
+    street: 'img/avenida-calle.webp', // calle real de noche (generada con IA en Figma)
+    moto: 'img/avenida-moto.webp',    // moto real recortada, de lado (generada con IA en Figma)
     title: ['Prende la máquina.', 'Prende la ciudad.'],
     words: ['Enciende', 'Acelera', 'Rueda'],
   },
