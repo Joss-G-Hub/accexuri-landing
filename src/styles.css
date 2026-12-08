@@ -89,6 +89,17 @@ ul { padding: 0; list-style: none; }
   color: var(--neon); text-decoration: none; padding: 10px 0;
 }
 .header__cta span { display: inline-block; transition: translate .2s; }
+/* "Dónde comprar": lleva a la página de distribuidores */
+.header__where {
+  margin-left: auto; font-family: var(--f-display); font-weight: 800; font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+  color: #fff; text-decoration: none; padding: 8px 12px; border: 1px solid rgba(255, 255, 255, .35); transition: border-color .2s, color .2s;
+}
+.header__where:hover { color: var(--neon); border-color: var(--neon); }
+@media (max-width: 900px) {
+  .header__where { padding: 6px 8px; font-size: 10px; letter-spacing: .06em; white-space: nowrap; }
+  .header__cta { font-size: 10px; letter-spacing: .06em; white-space: nowrap; }
+  .header__inner { gap: 12px; }
+}
 .header__cta:hover span { translate: 4px 0; }
 
 /* ---------- Formulario de contacto ---------- */

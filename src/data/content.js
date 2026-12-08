@@ -11,6 +11,7 @@ export const NAV = [
   { id: 'productos', label: 'Productos' },
   { id: 'rider', label: 'Rider' },
   { id: 'comunidad', label: 'Comunidad' },
+  { id: 'distribuidores', label: 'Distribuidores' },
   { id: 'contacto', label: 'Contacto' },
 ];
 
@@ -198,6 +199,14 @@ export const HOME = {
       { title: 'Rodada con Skull Riders MG', place: 'La Troncal', href: 'https://huicheng-global.com/2025/04/24/skull-riders-mg-la-troncal-ecuador/', photo: photo('eventoSkull') },
       { title: 'Campeonato de Motocross', place: 'La Troncal', href: 'https://huicheng-global.com/2025/04/03/campeonato-motocross-latroncal/', photo: photo('eventoMotocross') },
     ],
+  },
+  // Distribuidores: mapa del Ecuador con los puntos de venta; el botón abre la página "Dónde comprar".
+  dealers: {
+    id: 'distribuidores', label: 'Distribuidores',
+    title: ['Estamos en', 'tu ciudad.'],
+    count: 'distribuidores oficiales en Ecuador',
+    cta: 'Encuentra el tuyo',
+    join: 'Quiero ser distribuidor',
   },
   contact: {
     id: 'contacto', label: 'Contacto', fx: 'neon', sky: '#2D1D79',

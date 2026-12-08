@@ -10,6 +10,8 @@ import ContactForm from './ContactForm.jsx';
 import Photo from './Photo.jsx';
 import { MarkerTitle, ChromaTitle, WeldTitle, StickerTitle, SlideTitle } from './titles.jsx';
 import RideMoto from './RideMoto.jsx';
+import EcuadorMap, { porCiudad } from './EcuadorMap.jsx';
+import { DISTRIBUIDORES } from '../../data/distribuidores.js';
 import HeadlightIntro, { introPending } from './HeadlightIntro.jsx';
 import { startCityLights } from './cityLights.js';
 import './home.css';
@@ -32,7 +34,7 @@ import './home.css';
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const CHAPTERS = ['street', 'about', 'levels', 'products', 'rider', 'community', 'contact'].map((k) => HOME[k]);
+const CHAPTERS = ['street', 'about', 'levels', 'products', 'rider', 'community', 'dealers', 'contact'].map((k) => HOME[k]);
 const TOTAL = String(CHAPTERS.length).padStart(2, '0');
 const num = (i) => String(i + 1).padStart(2, '0');
 
@@ -798,6 +800,37 @@ function Community() {
 }
 
 /* Contacto */
+/* Distribuidores: cuántos hay y dónde (mapa del Ecuador con puntos neón).
+   "Encuentra el tuyo" abre la página Dónde comprar (#/donde-comprar); "Quiero ser distribuidor"
+   baja al formulario con el perfil ya elegido. */
+const SER_DISTRIBUIDOR = {
+  perfil: 'Distribuidor',
+  mensaje: 'Hola, me interesa ser distribuidor de Accexuri en mi ciudad. ¿Me pueden enviar información sobre precios y condiciones?',
+};
+function DealersScene() {
+  const d = HOME.dealers;
+  const activos = DISTRIBUIDORES.filter((x) => x.activo);
+  const ciudades = porCiudad().size;
+  const provincias = new Set(activos.map((x) => x.provincia)).size;
+  return (
+    <section className="ch ch-dealers" data-progress data-chapter={d.label}>
+      <div className="ch-dealers__copy">
+        <h2 className="tt ch-dealers__title"><span>{d.title[0]}</span> <em>{d.title[1]}</em></h2>
+        <p className="ch-dealers__count"><b>{activos.length}</b><span>{d.count}</span></p>
+        <ul className="ch-dealers__stats">
+          <li><b>{ciudades}</b><small>Ciudades</small></li>
+          <li><b>{provincias}</b><small>Provincias</small></li>
+        </ul>
+        <div className="ch-dealers__cta">
+          <a className="ch-dealers__go" href={to('donde-comprar')}>{d.cta} <span aria-hidden="true">→</span></a>
+          <a className="ch-dealers__join" href={to('contacto')} onClick={(e) => { e.preventDefault(); goContact(SER_DISTRIBUIDOR); }}>{d.join}</a>
+        </div>
+      </div>
+      <div className="ch-dealers__map"><EcuadorMap /></div>
+    </section>
+  );
+}
+
 function ContactScene() {
   const d = HOME.contact;
   const sign = useRef(null);
@@ -881,6 +914,7 @@ export default function Home({ target }) {
       <RiderDay />
       <Gate c={HOME.community} n={5} />
       <Community />
+      <DealersScene />
       <Gate c={HOME.contact} n={6} />
       <ContactScene />
       <Finale />

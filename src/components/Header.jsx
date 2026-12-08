@@ -24,6 +24,8 @@ export default function Header() {
         <a href={to('inicio')} className="header__brand" aria-label="Accexuri, ir al inicio">
           <img src="marca/logo-accexuri-negativo.svg" alt="" width="150" height="17" />
         </a>
+        {/* página con el buscador de distribuidores */}
+        <a href={to('donde-comprar')} className="header__where">Dónde comprar</a>
         {/* lleva al formulario con "Distribuidor" ya elegido y un mensaje de ejemplo */}
         <a href={to('contacto')} className="header__cta" onClick={(e) => { e.preventDefault(); goContact(DISTRIBUIDOR); }}>Ser distribuidor <span aria-hidden="true">→</span></a>
       </div>
