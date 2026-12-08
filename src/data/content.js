@@ -74,8 +74,8 @@ export const CONTACT = {
 // ---------- Footer ----------
 // Redes sociales de Accexuri: pega aquí el enlace de cada una. Mientras esté vacío, el ícono se ve pero no lleva a ningún lado.
 export const SOCIAL = [
-  { id: 'instagram', label: 'Instagram', url: '' },
-  { id: 'facebook', label: 'Facebook', url: '' },
+  { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/xuri_ecuador' },
+  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/ImportadoraXuriMotos' },
   { id: 'tiktok', label: 'TikTok', url: 'https://www.tiktok.com/@xuri.ec' },
 ];
 // Página de la empresa (enlace "Una marca de XuriSA" del footer).
