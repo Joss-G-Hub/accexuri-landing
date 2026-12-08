@@ -11,14 +11,16 @@ const ICONS = {
   tiktok: <path fill="currentColor" d="M16.6 3c.3 2.1 1.6 3.5 3.7 3.7v3a7 7 0 0 1-3.7-1.2v6.3A5.9 5.9 0 1 1 10.7 9v3.1a2.9 2.9 0 1 0 2.9 2.8V3z" />,
 };
 
-// Cierre de la página: frase grande, redes en botones neón, menú en placas inclinadas
+// Cierre de la página: menú en placas inclinadas y redes en botones neón (en una fila),
 // y una franja neón abajo con lo legal (Privacidad, Cookies, XuriSA).
 export default function Footer() {
   return (
     <footer className="footer">
       <svg className="footer__x" viewBox={XBOX} aria-hidden="true"><path d={XPATH} /></svg>
       <div className="footer__top">
-        <p className="footer__claim">Rueda con<br /><em>estilo.</em></p>
+        <nav className="footer__nav" aria-label="Menú del pie de página">
+          {FOOTER_NAV.map((n) => <a key={n.id} href={to(n.id)}>{n.label}</a>)}
+        </nav>
         <ul className="footer__social" aria-label="Redes sociales">
           {SOCIAL.map((s) => (
             <li key={s.id}>
@@ -29,9 +31,6 @@ export default function Footer() {
           ))}
         </ul>
       </div>
-      <nav className="footer__nav" aria-label="Menú del pie de página">
-        {FOOTER_NAV.map((n) => <a key={n.id} href={to(n.id)}>{n.label}</a>)}
-      </nav>
       <div className="footer__bar">
         <img src="marca/logo-accexuri-negro.svg" alt="Accexuri" width="100" height="12" loading="lazy" />
         <span>© 2026 Accexuri · Una marca de <a className="footer__xuri" href={XURISA_URL} target="_blank" rel="noopener noreferrer">XuriSA ↗</a></span>
