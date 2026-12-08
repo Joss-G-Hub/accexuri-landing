@@ -76,7 +76,7 @@ export const CONTACT = {
 export const SOCIAL = [
   { id: 'instagram', label: 'Instagram', url: '' },
   { id: 'facebook', label: 'Facebook', url: '' },
-  { id: 'tiktok', label: 'TikTok', url: '' },
+  { id: 'tiktok', label: 'TikTok', url: 'https://www.tiktok.com/@xuri.ec' },
 ];
 // Página de la empresa (enlace "Una marca de XuriSA" del footer).
 export const XURISA_URL = 'https://xurisa.com/';
