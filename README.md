@@ -1,6 +1,6 @@
 # Landing Accexuri — Accessories World
 
-Landing page de **Accexuri**, marca de accesorios para motocicletas, desarrollada en **React + Vite** siguiendo el Manual Accexuri 2026.
+Landing page de **Accexuri**, marca de accesorios para motocicletas de Importadora Xuri S.A., hecha en **React + Vite** siguiendo el Manual Accexuri 2026 (neón #DDDE00, negro, blanco y gris asfalto).
 
 ## Cómo correrla
 
@@ -11,40 +11,45 @@ npm install
 npm run dev
 ```
 
-Se abre en http://localhost:5173
+Se abre en http://localhost:5173. Para publicar: `npm run build` (queda en `dist/`).
 
 ## Cómo está armada
 
-El sitio es **una sola página que se recorre bajando, como un video**: sin menú de pestañas ni páginas internas. Los enlaces `#/nosotros`, `#/lineas`, `#/productos`, `#/rider`, `#/comunidad` y `#/contacto` llevan directo a su escena. Al recargar la página, siempre empieza desde el inicio con el faro. Aparte solo está la pantalla 404.
+Es **una sola página que se recorre bajando, como un video**. Los enlaces `#/nosotros`, `#/productos`, `#/contacto`, etc. llevan a cada escena. Aparte hay 4 pantallas: **Dónde comprar** (`#/donde-comprar`), **Política de Privacidad** (`#/privacidad`), **Política de Cookies** (`#/cookies`) y la 404.
 
-## El recorrido
+Recorrido: intro con el faro → portada (la modelo y los puños reaccionan al mouse) → Nosotros → Líneas → Productos → escena de la moto (cruza sola la avenida de noche) → Rider → Comunidad → Distribuidores → Contacto → cierre con el logo.
 
-0. **Intro:** el faro de una moto se enciende ("Enciende tu estilo") y la luz abre la página.
-1. **La calle:** la ciudad en gris y una X gigante que deja ver la escena a color; al bajar, la X crece y entras a la foto.
-2. **Nosotros:** título con marcador neón, escenas dentro de espejos retrovisores y tarjetas de misión y visión que giran.
-3. **Líneas:** la escena se queda fija y, al bajar, pasan **Estándar → PRO → XTREME**. Cada línea muestra dos repuestos distintos que giran con su color, su descripción, sus datos y sus niveles. Abajo, unas barras se llenan con el avance y las pestañas llevan a cada línea.
-4. **Productos:** el título sube palabra por palabra y "ciudad" brilla en neón. Vitrina 3D giratoria de repuestos (en celular, carrusel): al tocar uno se abre su ficha con el botón "Lo quiero". Después, una película horizontal "Hecho para rodar".
-5. **Rider:** título relleno de foto y una franja de equipamiento que se queda fija y da la vuelta completa al bajar, sobre el faro de una moto que se acerca. El producto que pasa por el centro crece y se ilumina.
-6. **Comunidad:** eventos del grupo como fotos polaroid que caen y quedan pegadas con cinta.
-7. **Contacto:** letrero 3D de la X y formulario con un tablero de moto: cada dato bien escrito enciende una luz y, al enviar, el motor "arranca" y sube un aviso animado de "¡Mensaje recibido!" que se cierra solo.
-8. **Cierre:** las luces de la calle forman el logo de Accexuri.
+Todo el movimiento está hecho sin librerías (CSS y canvas). Si el sistema tiene activado "reducir movimiento", la página se muestra quieta.
 
-En toda la página:
+## Dónde cambiar las cosas
 
-- Entre escenas hay **túneles** con el nombre de la siguiente, cada uno con su propio fondo y animación de letras, y una **estela de faro** cruza la pantalla con el color de la escena.
-- Arriba hay un indicador de capítulos y un **tacómetro** que marca cuánto llevas recorrido. Si bajas rápido, la aguja se dispara y aparecen líneas de velocidad en los bordes.
+| Qué | Archivo |
+|---|---|
+| Textos, redes sociales, WhatsApp, textos legales | `src/data/content.js` |
+| Lista de distribuidores y límite de búsquedas | `src/data/distribuidores.js` |
+| Escenas del inicio | `src/components/home/Home.jsx` y `home.css` |
+| Pie de página | `src/components/Footer.jsx` |
+| Imágenes | `public/img/` |
 
-Todo el movimiento está hecho sin librerías (CSS y canvas) y pensado para que el scroll vaya fluido: las escenas que no se ven pausan sus animaciones. Si el sistema tiene activado "reducir movimiento", la página se muestra quieta y completa.
+## Pendiente
+
+- Lista real de distribuidores (hoy hay datos de ejemplo).
+- Enlaces de redes sociales y número de WhatsApp.
+- Revisión de los textos de Privacidad y Cookies por Xuri o su abogado.
+- Conectar el formulario de contacto a un correo (hoy está en modo demo).
+- Panel de administrador para distribuidores.
 
 ## Estructura
 
 ```
 public/            logos, imágenes, robots.txt y sitemap.xml
 src/
-  App.jsx          arma la página
-  components/      barra superior, carga, pie, sorpresa de la tecla X y 404
-    home/          las escenas, la intro del faro, títulos animados y efectos
-  data/            textos y datos de la página
-  lib/             navegación y animaciones con el scroll
+  App.jsx          arma la página y las rutas
+  components/      barra superior, pie, Dónde comprar, páginas legales, aviso de cookies y 404
+    home/          escenas del inicio, intro del faro, títulos y efectos
+  data/            textos y datos
+  lib/             navegación, animaciones con el scroll y gotas de pintura
   styles.css       estilos generales
 ```
+
+By: Joselyn Granda
