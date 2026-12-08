@@ -55,7 +55,7 @@ export function ChromaTitle({ text, className = '' }) {
 
 export function WeldTitle({ text, className = '' }) {
   const [ref, inV] = useInView();
-  // "Repuestos que mueven la ciudad." → dos líneas; la última palabra va resaltada
+  // "Accesorios que mueven la ciudad." → dos líneas; la última palabra va resaltada
   const all = words(text);
   const cut = Math.ceil(all.length / 2) - 1;
   const lines = [all.slice(0, cut), all.slice(cut)];

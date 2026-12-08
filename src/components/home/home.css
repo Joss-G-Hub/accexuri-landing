@@ -40,7 +40,7 @@
 .chbar { /* capítulos en letra pequeña, flotando en la barra de arriba entre el logo y el tacómetro */
   --m: max(24px, (100% - var(--container)) / 2); /* margen de la barra */
   position: fixed; top: 0; left: calc(var(--m) + 160px); z-index: 96; height: var(--header-h);
-  width: min(560px, 100% - 2 * var(--m) - 630px); display: flex; align-items: center; /* entre el logo y el tacómetro */
+  width: min(520px, 100% - 2 * var(--m) - 700px); display: flex; align-items: center; /* entre el logo y el tacómetro */
   mix-blend-mode: difference; transition: opacity .3s;
 }
 .chbar ol { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; justify-content: space-between; }
@@ -58,25 +58,26 @@
 
 /* ---------- Tacómetro 3D (en la barra de arriba) ---------- */
 .tacho {
-  --t: 0; position: fixed; top: calc((var(--header-h) - 50px) / 2); z-index: 96;
+  --t: 0; position: fixed; top: calc((var(--header-h) - 56px) / 2); z-index: 96;
   right: calc(max(24px, (100% - var(--container)) / 2) + 380px); /* deja espacio a "Dónde comprar" y "Ser distribuidor" */
   display: flex; align-items: center; gap: 10px; pointer-events: none; perspective: 300px;
 }
-.tacho__body {
-  position: relative; width: 50px; height: 50px; border-radius: 50%;
-  transform: rotateX(18deg) rotateY(-14deg); transform-style: preserve-3d;
-  box-shadow: 0 0 0 2px #15171a, 0 0 0 3px #4a4f57, 3px 6px 0 1px #0a0b0d, 4px 10px 16px rgba(0, 0, 0, .7);
+.tacho__body { /* reloj plano con aro neón (más claro que el 3D anterior) */
+  position: relative; width: 56px; height: 56px; border-radius: 50%;
+  box-shadow: 0 0 0 2px #0b0c0e, 0 0 0 3px var(--neon), 0 0 14px rgba(221, 222, 0, .35);
 }
 .tacho__face { width: 100%; height: 100%; display: block; }
+.tacho__face > circle { stroke: #9aa0a8; }
+.tacho__face line { opacity: .5; }
 .tacho__num { display: none; }
-.tacho__arc { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--t)); filter: drop-shadow(0 0 3px #DDDE00); }
+.tacho__arc { stroke-width: 7; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--t)); filter: drop-shadow(0 0 3px #DDDE00); }
 .tacho__needle {
   position: absolute; left: 50%; bottom: 50%; width: 2px; height: 20px; margin-left: -1px; border-radius: 2px;
   background: linear-gradient(#DDDE00, #EA9334); box-shadow: 0 0 8px rgba(221, 222, 0, .8);
-  transform-origin: 50% 100%; transform: rotate(calc(-120deg + var(--t) * 240deg)) translateZ(6px);
+  transform-origin: 50% 100%; transform: rotate(calc(-120deg + var(--t) * 240deg));
 }
-.tacho__hub { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #8a8f96, #16181b); transform: translateZ(8px); }
-.tacho__read { position: absolute; right: calc(100% + 10px); top: 50%; translate: 0 -50%; font-family: var(--f-impact); font-size: 15px; letter-spacing: .04em; color: var(--neon); min-width: 3.2ch; text-align: right; }
+.tacho__hub { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #8a8f96, #16181b); }
+.tacho__read { font-family: var(--f-impact); font-size: 17px; letter-spacing: .04em; color: var(--neon); text-shadow: 0 0 6px rgba(221, 222, 0, .4); min-width: 3.2ch; text-align: right; } /* porcentaje afuera, a la izquierda */
 .tacho__label { display: none; font-family: var(--f-display); font-weight: 800; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 4px #000; animation: fade-up .4s ease-out; }
 
 /* ---------- Túnel entre capítulos ---------- */
@@ -276,7 +277,7 @@
   background: linear-gradient(90deg, rgba(0, 0, 0, .8) 0%, rgba(0, 0, 0, .35) 34%, transparent 52%), linear-gradient(0deg, #000 0%, transparent 28%);
 }
 .ch-street__copy {
-  position: relative; z-index: 3;
+  position: relative; z-index: 3; pointer-events: none; /* deja pasar el mouse a los puños; los botones sí reciben clic */
   width: min(var(--container), 100% - 48px); margin: 0 auto;
   padding: calc(var(--header-h) + 40px) 0 clamp(70px, 12vh, 130px);
 }
@@ -338,6 +339,21 @@
 .bn__pu--3 { width: clamp(80px, 8vw, 120px); translate: -50% 120%; }
 .is-lit .bn__cross { animation: bn-pop .6s cubic-bezier(.2, 1.5, .4, 1) .5s backwards; }
 @keyframes bn-pop { from { opacity: 0; scale: .4; } }
+/* mouse (velocidad + glitch): --mx/--my = dónde está el cursor, --sp = qué tan rápido se mueve (los pone useStreetMouse en Home.jsx) */
+.ch-street { --mx: 0; --my: 0; --sp: 0; }
+.bn__model { transform: translate(calc(var(--mx) * 20px), calc(var(--my) * 8px)); transition: transform .45s cubic-bezier(.2, .8, .2, 1);
+  filter: drop-shadow(calc(var(--sp) * -8px) 0 0 rgba(221, 222, 0, .7)) drop-shadow(calc(var(--sp) * 8px) 0 0 rgba(255, 255, 255, .35)); }
+.bn__speed { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: calc(var(--sp) * .9);
+  background: repeating-linear-gradient(0deg, transparent 0 18px, rgba(221, 222, 0, .35) 18px 20px, transparent 20px 46px, rgba(255, 255, 255, .18) 46px 47px);
+  -webkit-mask: linear-gradient(90deg, #000, transparent 40%, transparent 60%, #000); mask: linear-gradient(90deg, #000, transparent 40%, transparent 60%, #000); }
+.bn__cross { z-index: 2; pointer-events: auto; cursor: pointer; transform: translate(calc(var(--mx) * 40px), calc(var(--my) * 26px)); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.bn__pu { filter: drop-shadow(0 18px 20px rgba(0, 0, 0, .7)) drop-shadow(0 0 16px rgba(221, 222, 0, .8)); transition: scale .3s; animation: bn-vib .12s steps(2) infinite; }
+@keyframes bn-vib { 50% { margin-left: 2px; margin-top: -1px; } }
+.bn__cross:hover .bn__pu { scale: 1.15; }
+.bn__tip { position: absolute; left: 0; top: clamp(110px, 11vw, 170px); translate: -50% 0; white-space: nowrap; font: 800 11px var(--f-display); letter-spacing: .14em; text-transform: uppercase;
+  background: var(--neon); color: #0b0c0e; padding: 7px 12px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); opacity: 0; transition: opacity .25s; pointer-events: none; }
+.bn__cross:hover .bn__tip { opacity: 1; }
+.ch-street__copy > * { pointer-events: auto; }
 /* salida: X neón gigante que gira y crece desde el centro; detrás llega una X oscura que cubre todo */
 .bn__sweep { position: absolute; z-index: 6; left: 50%; top: 50%; width: 80vmax; height: 43vmax; translate: -50% -50%; fill: var(--neon); pointer-events: none;
   rotate: calc(-90deg + var(--xo) * 90deg); scale: calc(var(--xo) * var(--xo) * 9); opacity: min(1, calc(var(--xo) * 5)); }
@@ -351,7 +367,7 @@
   .bn__pu { width: 26vw; }
   .bn__pu--3 { width: 16vw; }
 }
-@media (prefers-reduced-motion: reduce) { .bn__sweep { display: none; } .ch-street__title .ln { opacity: 1; translate: none; } }
+@media (prefers-reduced-motion: reduce) { .bn__sweep, .bn__speed { display: none; } .bn__pu { animation: none; } .ch-street__title .ln { opacity: 1; translate: none; } }
 .xh__rec {
   position: absolute; left: max(24px, (100% - var(--container)) / 2); top: calc(var(--header-h) + 34px);
   display: flex; align-items: center; gap: 10px;
@@ -1060,7 +1076,7 @@
    Efectos "de manejo"
    ========================================================= */
 /* 1. Velocidad (--v la pone useSpeed): aguja que se dispara + líneas en los bordes */
-.tacho__needle { transform: rotate(min(120deg, calc(-120deg + var(--t) * 240deg + var(--v, 0) * 110deg))) translateZ(6px); }
+.tacho__needle { transform: rotate(min(120deg, calc(-120deg + var(--t) * 240deg + var(--v, 0) * 110deg))); }
 .tacho__body { filter: drop-shadow(0 0 calc(var(--v, 0) * 14px) rgba(234, 147, 52, calc(var(--v, 0) * 1.4))); }
 .speedfx { /* solo al bajar rápido: estelas suaves que corren por los bordes */
   position: fixed; inset: 0; z-index: 94; pointer-events: none; overflow: hidden;

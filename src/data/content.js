@@ -208,7 +208,7 @@ export const HOME = {
   },
   products: {
     id: 'productos', label: 'Productos', fx: 'boxes', sky: '#DDDE00',
-    title: 'Repuestos que mueven la ciudad.',
+    title: 'Accesorios que mueven la ciudad.',
   },
   // Avenida: puente entre Productos y la película. Una moto sin piloto cruza la avenida mientras bajas;
   // el cielo, las ventanas y los postes cambian según la hora (como la portada).

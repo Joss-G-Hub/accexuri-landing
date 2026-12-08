@@ -176,6 +176,8 @@ function Tacho({ active, tachRef, readRef }) {
   const R = 62;
   return (
     <div className="tacho" ref={tachRef} aria-hidden="true">
+      {/* porcentaje afuera, a la izquierda del reloj */}
+      <span className="tacho__read" ref={readRef}>0%</span>
       <div className="tacho__body">
         <svg viewBox="-80 -80 160 160" className="tacho__face">
           <defs>
@@ -202,7 +204,6 @@ function Tacho({ active, tachRef, readRef }) {
         </svg>
         <span className="tacho__needle" />
         <span className="tacho__hub" />
-        <span className="tacho__read" ref={readRef}>0%</span>
       </div>
       <span className="tacho__label" key={active}>{CHAPTERS[active].label}</span>
     </div>
@@ -276,23 +277,58 @@ function useClock() {
   return now;
 }
 
+// Mouse en la portada (efecto "velocidad + glitch"): pasa a CSS dónde está el cursor (--mx, --my, de -1 a 1)
+// y qué tan rápido se mueve (--sp, de 0 a 1). Con eso, en home.css, la modelo se separa en sombras neón,
+// salen rayas de velocidad a los lados y los puños vibran. Solo con mouse y si no se pidió reducir movimiento.
+function useStreetMouse(ref) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let px = 0, py = 0, pt = 0, sp = 0, raf = 0;
+    const tick = () => {
+      sp *= 0.9;
+      el.style.setProperty('--sp', sp.toFixed(3));
+      raf = sp > 0.01 ? requestAnimationFrame(tick) : 0;
+      if (!raf) el.style.setProperty('--sp', '0');
+    };
+    const move = (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = el.getBoundingClientRect(), now = performance.now();
+      const v = Math.min(1, (Math.hypot(e.clientX - px, e.clientY - py) / Math.max(16, now - pt)) * 0.9);
+      px = e.clientX; py = e.clientY; pt = now; sp = Math.max(sp, v);
+      el.style.setProperty('--mx', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+      el.style.setProperty('--my', ((Math.min(e.clientY, window.innerHeight) / window.innerHeight - 0.5) * 2).toFixed(3));
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const leave = () => { el.style.setProperty('--mx', '0'); el.style.setProperty('--my', '0'); };
+    el.addEventListener('pointermove', move, { passive: true });
+    el.addEventListener('pointerleave', leave);
+    return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); cancelAnimationFrame(raf); };
+  }, [ref]);
+}
+
 function Street() {
   const d = HOME.street;
   const now = useClock();
+  const ref = useRef(null);
+  useStreetMouse(ref);
   const hhmm = now.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', hour12: false });
   return (
-    <section className="ch ch-street" data-pin data-chapter={d.label} data-time={momentOf(now.getHours())}>
+    <section ref={ref} className="ch ch-street" data-pin data-chapter={d.label} data-time={momentOf(now.getHours())}>
       <div className="ch-street__sticky">
         <div className="bn" aria-hidden="true">
           <img className="bn__bg" src={d.banner.fondo} alt="" loading="eager" fetchPriority="high" decoding="async" />
           <img className="bn__x" src={d.banner.x} alt="" loading="eager" decoding="async" />
           <img className="bn__model" src={d.banner.modelo} alt="" loading="eager" fetchPriority="high" decoding="async" />
-          {/* puños cruzados en X (dorado y rojo) y el verde debajo */}
-          <div className="bn__cross">
+          {/* rayas de velocidad: aparecen a los lados cuando el mouse se mueve rápido */}
+          <span className="bn__speed" />
+          {/* puños cruzados en X (dorado y rojo) y el verde debajo; al pasar el mouse se agrandan y llevan a Productos */}
+          <a className="bn__cross" href={to('productos')} onClick={go('productos')} tabIndex={-1}>
             <img className="bn__pu bn__pu--1" src={d.banner.punos[0]} alt="" decoding="async" />
             <img className="bn__pu bn__pu--2" src={d.banner.punos[1]} alt="" decoding="async" />
             <img className="bn__pu bn__pu--3" src={d.banner.punos[2]} alt="" decoding="async" />
-          </div>
+            <span className="bn__tip">Puños Xuri · ver productos →</span>
+          </a>
           <span className="xh__rec"><b /> Grabando · La calle · {hhmm}</span>
         </div>
         <div className="ch-street__copy">
