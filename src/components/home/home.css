@@ -730,6 +730,16 @@
 .ride__rain { position: absolute; inset: -20% 0 0; pointer-events: none; opacity: .7; background: repeating-linear-gradient(100deg, transparent 0 26px, rgba(255, 255, 255, .09) 26px 27px) 0 0 / 140px 260px; animation: ride-rain .45s linear infinite; }
 @keyframes ride-rain { to { background-position: -50px 260px; } }
 .ride__vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 60%, transparent 55%, rgba(0, 0, 0, .75)), linear-gradient(rgba(0, 0, 0, .6), transparent 35%); }
+/* al salir la moto: estela de luz en la calle y los puños se encienden uno por uno (clase .is-end la pone useRideAuto) */
+.ride__glow { left: 0; width: 100%; top: 74%; height: 3%; rotate: -3.5deg; opacity: .85; filter: blur(4px);
+  background: linear-gradient(90deg, transparent, rgba(221, 222, 0, .7) 30%, #fff 60%, rgba(221, 222, 0, .7) 80%, transparent);
+  clip-path: inset(0 calc(100% - var(--p) * 100%) 0 0); transition: opacity 1.4s .6s; }
+.ride.is-end .ride__glow { opacity: .15; }
+.ride__grip { --x: calc(36% + var(--i) * 14%); left: var(--x); top: calc(66% - var(--i) * 2.5%); width: 9.5%; translate: -50% -50%; rotate: -8deg; opacity: 0; }
+.ride__grip img { display: block; width: 100%; max-width: none; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .8)) drop-shadow(0 0 14px rgba(221, 222, 0, .75)); }
+.ride__grip .ride__grip-r { position: absolute; left: 0; top: 100%; transform: scaleY(-1); opacity: .3; filter: blur(3px); -webkit-mask: linear-gradient(#000, transparent 60%); mask: linear-gradient(#000, transparent 60%); } /* reflejo en el piso mojado */
+.ride.is-end .ride__grip { animation: ride-spark .6s ease-out calc(var(--i) * .25s) forwards; }
+@keyframes ride-spark { 0% { opacity: 0; filter: brightness(4) blur(6px); scale: .4; } 60% { opacity: 1; filter: brightness(1.8) blur(0); } 100% { opacity: 1; filter: none; scale: 1; } }
 /* frase: primero "Prende la máquina.", luego "Prende la ciudad." */
 .ride__title { position: absolute; z-index: 4; top: calc(var(--header-h) + 3vh); left: 0; right: 0; margin: 0; text-align: center; font-family: var(--f-impact); font-weight: 400; text-transform: uppercase; font-size: clamp(36px, 6vw, 88px); line-height: .95; text-shadow: 0 6px 26px rgba(0, 0, 0, .8); }
 .ride__title span, .ride__title em { display: block; font-style: normal; }
@@ -741,6 +751,7 @@
 .ride__words b { font-weight: 400; color: color-mix(in srgb, var(--neon) calc(var(--on) * 100%), #34363a); text-shadow: 0 0 calc(var(--on) * 18px) rgba(221, 222, 0, .6), 0 2px 10px #000; }
 @media (max-width: 900px) {
   .ride__cam { width: 250vw; top: auto; bottom: calc(var(--fade, 28vh) * .4); translate: -50% 0; -webkit-mask: linear-gradient(transparent, #000 18%); mask: linear-gradient(transparent, #000 18%); }
+  .ride__grip { --x: calc(42% + var(--i) * 8%); top: calc(58% - var(--i) * 1.5%); width: 7.5%; } /* en celular se ve solo el centro de la calle */
   .ride__bike { --mw: 34%; bottom: calc(40% + var(--p) * 9%); }
   .ride__sticky { background: linear-gradient(#050506, #0b0c10); }
   .ride__title { font-size: clamp(34px, 10vw, 56px); }
@@ -751,6 +762,8 @@
   .ride__bike { left: 30%; animation: none; }
   .ride__rain, .ride__neon, .ride__smoke, .ride__streak { animation: none; }
   .ride__t1, .ride__t2 { opacity: 1; translate: none; }
+  .ride__grip { opacity: 1; animation: none !important; }
+  .ride__glow { display: none; }
 }
 
 /* ---------- Película horizontal (Productos) ---------- */

@@ -659,7 +659,7 @@ function useRideAuto(ref, ms = 5200) {
     const el = ref.current;
     const scene = el && el.firstElementChild;
     if (!scene) return undefined;
-    if (reduceMotion()) { el.style.setProperty('--p', '.5'); return undefined; }
+    if (reduceMotion()) { el.style.setProperty('--p', '.5'); el.classList.add('is-end'); return undefined; }
     let raf = 0, t0 = 0, played = false, locked = false, target = 0, lastY = window.scrollY, wait = 0;
     const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2) * 0.35 + t * 0.65; // arranca y frena suave
     const stop = (e) => { if (locked) e.preventDefault(); };
@@ -678,6 +678,7 @@ function useRideAuto(ref, ms = 5200) {
         if (!t0) t0 = now;
         const t = Math.min(1, (now - t0) / ms);
         el.style.setProperty('--p', ease(t).toFixed(4));
+        el.classList.toggle('is-end', t > 0.86); // la moto sale: se encienden los puños
         if (t < 1) raf = requestAnimationFrame(step); else { raf = 0; lock(false); }
       };
       raf = requestAnimationFrame(step);
@@ -687,7 +688,7 @@ function useRideAuto(ref, ms = 5200) {
       lastY = y;
       if (locked) { if (!wait && Math.abs(y - target) > 2) window.scrollTo({ top: target, behavior: 'instant' }); return; } // la barra tampoco mueve la página
       const r = scene.getBoundingClientRect(), vh = window.innerHeight;
-      if (r.bottom < 0 || r.top > vh) { if (played && !raf) { played = false; el.style.setProperty('--p', '0'); } return; } // salió: se puede repetir
+      if (r.bottom < 0 || r.top > vh) { if (played && !raf) { played = false; el.style.setProperty('--p', '0'); el.classList.remove('is-end'); } return; } // salió: se puede repetir
       if (played) return;
       if (down && r.top < vh * 0.6 && r.top > 0) { // bajando: centrar la escena y detener la página mientras pasa la moto
         played = true;
@@ -730,6 +731,14 @@ function RideScene() {
             <span className="ride__hl" />
           </div>
           <span className="ride__streak" />
+          {/* al salir la moto deja una estela de luz y de ella se encienden los puños (dorado, rojo y verde) */}
+          <span className="ride__glow" />
+          {d.grips.map((g, i) => (
+            <span className="ride__grip" key={g} style={{ '--i': i }}>
+              <img src={g} alt="" loading="lazy" decoding="async" />
+              <img className="ride__grip-r" src={g} alt="" loading="lazy" decoding="async" />
+            </span>
+          ))}
         </div>
         <span className="ride__rain" aria-hidden="true" />
         <span className="ride__vig" aria-hidden="true" />

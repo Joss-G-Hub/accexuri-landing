@@ -215,6 +215,7 @@ export const HOME = {
   ride: {
     street: 'img/avenida-calle.webp', // calle real de noche (generada con IA en Figma)
     moto: 'img/avenida-moto.webp',    // moto real recortada, de lado (generada con IA en Figma)
+    grips: ['img/avenida-puno-dorado.webp', 'img/avenida-puno-rojo.webp', 'img/avenida-puno-verde.webp'], // puños que aparecen cuando sale la moto
     title: ['Prende la máquina.', 'Prende la ciudad.'],
     words: ['Enciende', 'Acelera', 'Rueda'],
   },
