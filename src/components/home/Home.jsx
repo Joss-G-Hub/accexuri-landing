@@ -702,7 +702,8 @@ function useRideAuto(ref, ms = 5200) {
       const y = window.scrollY, down = y > lastY;
       lastY = y;
       if (locked) { if (!wait && Math.abs(y - target) > 2) window.scrollTo({ top: target, behavior: 'instant' }); return; } // la barra tampoco mueve la página
-      const r = scene.getBoundingClientRect(), vh = window.innerHeight;
+      const vh = window.innerHeight, fade = (el.offsetHeight - vh) / 2; // la escena va en el medio, entre los fundidos
+      const b = scene.getBoundingClientRect(), r = { top: b.top + fade, bottom: b.bottom - fade };
       if (r.bottom < 0 || r.top > vh) { if (played && !raf) { played = false; el.style.setProperty('--p', '0'); el.classList.remove('is-end'); } return; } // salió: se puede repetir
       if (played) return;
       if (down && r.top < vh * 0.6 && r.top > 0) { // bajando: centrar la escena y detener la página mientras pasa la moto
