@@ -669,14 +669,37 @@ function ProductsScene() {
 // Bajando: al asomarse la escena, la página se centra sola en ella y se queda quieta hasta que la moto sale;
 // después se puede seguir bajando. Subiendo: la moto cruza sin detener la página.
 // Si sales de la escena y vuelves a entrar, se repite. Con "reducir movimiento" queda quieta y no se detiene nada.
-function useRideAuto(ref, ms = 3800) { // ms: lo que tarda la moto en cruzar
+function useRideAuto(ref, ms = 4200) { // ms: lo que tarda la moto en cruzar y alejarse
   useEffect(() => {
     const el = ref.current;
     const scene = el && el.firstElementChild;
     if (!scene) return undefined;
     if (reduceMotion()) { el.style.setProperty('--p', '.5'); el.classList.add('is-end'); return undefined; }
     let raf = 0, t0 = 0, played = false, locked = false, target = 0, lastY = window.scrollY, wait = 0;
-    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2) * 0.35 + t * 0.65; // arranca y frena suave
+    // Recorrido de la moto (en % de la foto): cruza hasta el centro de la calle y luego se aleja hacia la esquina
+    // de la derecha haciéndose pequeña, siempre sobre el asfalto. Sale por la esquina todavía visible.
+    const lerp = (a, b, k) => a + (b - a) * k;
+    let vl = 0, vr = 100; // parte de la foto que se ve en pantalla (en %): la moto entra y sale por los bordes visibles
+    const measure = () => {
+      const cam = el.querySelector('.ride__cam');
+      if (!cam) return;
+      const c = cam.getBoundingClientRect();
+      vl = Math.max(0, (-c.left / c.width) * 100);
+      vr = Math.min(100, ((window.innerWidth - c.left) / c.width) * 100);
+      el.style.setProperty('--vr', `${(vr - 3).toFixed(2)}%`); // esquina visible hacia donde se pierde la calle
+    };
+    const place = (t) => {
+      const near = Math.min(t / 0.4, 1);                          // 0–40%: cruza hasta el centro
+      const q0 = Math.max(0, (t - 0.4) / 0.57), q = Math.min(1, q0 * q0 * 0.4 + q0 * 0.6); // 40–97%: se aleja acelerando
+      const s = near * near * (3 - 2 * near);
+      const qs = Math.min(1, q * 1.5);   // primero se achica (se aleja hacia el fondo)…
+      const qx = q ** 1.7;                // …y al final sale por la esquina, ya pequeña
+      el.style.setProperty('--bx', `${lerp(lerp(vl - 15, 50, s), vr + 5, qx).toFixed(2)}%`);
+      el.style.setProperty('--by', `${lerp(lerp(17, 24, s), 31, qs).toFixed(2)}%`);
+      el.style.setProperty('--bs', lerp(1.05, 0.22, qs).toFixed(3));
+      el.style.setProperty('--q', q.toFixed(3));
+      el.style.setProperty('--p', t.toFixed(4));
+    };
     const stop = (e) => { if (locked) e.preventDefault(); };
     const KEYS = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'];
     const stopKeys = (e) => { if (locked && KEYS.includes(e.key)) e.preventDefault(); };
@@ -689,11 +712,12 @@ function useRideAuto(ref, ms = 3800) { // ms: lo que tarda la moto en cruzar
     };
     const run = () => {
       t0 = 0;
+      measure();
       const step = (now) => {
         if (!t0) t0 = now;
         const t = Math.min(1, (now - t0) / ms);
-        el.style.setProperty('--p', ease(t).toFixed(4));
-        el.classList.toggle('is-end', t > 0.86); // la moto sale: se encienden los puños
+        place(t);
+        el.classList.toggle('is-end', t > 0.95); // la moto salió por la esquina: aparecen los puños en X
         if (t < 1) raf = requestAnimationFrame(step); else { raf = 0; lock(false); }
       };
       raf = requestAnimationFrame(step);
@@ -704,7 +728,7 @@ function useRideAuto(ref, ms = 3800) { // ms: lo que tarda la moto en cruzar
       if (locked) { if (!wait && Math.abs(y - target) > 2) window.scrollTo({ top: target, behavior: 'instant' }); return; } // la barra tampoco mueve la página
       const vh = window.innerHeight, fade = (el.offsetHeight - vh) / 2; // la escena va en el medio, entre los fundidos
       const b = scene.getBoundingClientRect(), r = { top: b.top + fade, bottom: b.bottom - fade };
-      if (r.bottom < 0 || r.top > vh) { if (played && !raf) { played = false; el.style.setProperty('--p', '0'); el.classList.remove('is-end'); } return; } // salió: se puede repetir
+      if (r.bottom < 0 || r.top > vh) { if (played && !raf) { played = false; place(0); el.classList.remove('is-end'); } return; } // salió: se puede repetir
       if (played) return;
       if (down && r.top < vh * 0.6 && r.top > 0) { // bajando: centrar la escena y detener la página mientras pasa la moto
         played = true;
@@ -748,9 +772,12 @@ function RideScene() {
             <span className="ride__hl" />
           </div>
           <span className="ride__streak" />
-          {/* al salir la moto se encienden los puños (dorado, rojo y verde) */}
+          <span className="ride__zoom" /> {/* líneas de velocidad hacia la esquina mientras la moto se aleja */}
+          <span className="ride__dim" /> {/* al final el fondo se oscurece y los puños quedan de protagonistas */}
+          <span className="ride__flash" />
+          {/* al salir la moto: el dorado y el rojo se cruzan en X grande y el verde cae debajo */}
           {d.grips.map((g, i) => (
-            <span className="ride__grip" key={g} style={{ '--i': i }}>
+            <span className={`ride__grip ride__grip--${i + 1}`} key={g}>
               <img src={g} alt="" loading="lazy" decoding="async" />
               <img className="ride__grip-r" src={g} alt="" loading="lazy" decoding="async" />
             </span>
