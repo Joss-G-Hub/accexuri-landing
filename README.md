@@ -4,7 +4,7 @@ Landing page de **Accexuri**, marca de accesorios para motocicletas de Importado
 
 ## Cómo correrla
 
-Requiere Node.js 18 o superior.
+Requiere Node.js 20.19 o superior (Vite 7 no funciona con versiones anteriores). Para ver tu versión: `node -v`.
 
 ```bash
 npm install
