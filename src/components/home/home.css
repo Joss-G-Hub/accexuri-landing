@@ -1371,6 +1371,7 @@
 .dp__wa { background: #25D366; color: #06210f; }
 .dp__map { border: 1px solid var(--neon); color: var(--neon); }
 .dp__none { display: grid; gap: 14px; justify-items: start; background: #111216; border: 1px solid #26282d; padding: 24px; color: #aeb0b4; line-height: 1.6; }
+.dp__none p { margin: 0; } /* la frase va en un solo párrafo: el producto queda dentro de la oración */
 .dp__none b { color: #fff; }
 .dp__join { display: flex; align-items: center; gap: 24px; margin-top: 40px; padding: 26px 30px; background: var(--neon); color: var(--negro); clip-path: polygon(0 0, 100% 0, calc(100% - 30px) 100%, 0 100%); }
 .dp__join b { font-family: var(--f-impact); font-weight: 400; font-size: 34px; text-transform: uppercase; }

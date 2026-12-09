@@ -131,7 +131,7 @@ export default function DealersPage() {
                 </div>
               ) : (
                 <div className="dp__none">
-                  Escríbenos por WhatsApp y te ayudamos a conseguir <b>{res.producto}</b>, o busca en una ciudad cercana.
+                  <p>Escríbenos por WhatsApp y te ayudamos a conseguir <b>{res.producto}</b>, o busca en una ciudad cercana.</p>
                   <a className="dp__wa" href={wa('593978786285', res.producto)} target="_blank" rel="noopener noreferrer">Escribir a Accexuri</a>
                 </div>
               )}
