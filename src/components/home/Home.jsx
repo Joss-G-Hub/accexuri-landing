@@ -689,14 +689,14 @@ function useRideAuto(ref, ms = 4200) { // ms: lo que tarda la moto en cruzar y a
       el.style.setProperty('--vr', `${(vr - 3).toFixed(2)}%`); // esquina visible hacia donde se pierde la calle
     };
     const place = (t) => {
-      const near = Math.min(t / 0.4, 1);                          // 0–40%: cruza hasta el centro
-      const q0 = Math.max(0, (t - 0.4) / 0.57), q = Math.min(1, q0 * q0 * 0.4 + q0 * 0.6); // 40–97%: se aleja acelerando
-      const s = near * near * (3 - 2 * near);
-      const qs = Math.min(1, q * 1.5);   // primero se achica (se aleja hacia el fondo)…
-      const qx = q ** 1.7;                // …y al final sale por la esquina, ya pequeña
-      el.style.setProperty('--bx', `${lerp(lerp(vl - 15, 50, s), vr + 5, qx).toFixed(2)}%`);
-      el.style.setProperty('--by', `${lerp(lerp(17, 24, s), 31, qs).toFixed(2)}%`);
-      el.style.setProperty('--bs', lerp(1.05, 0.22, qs).toFixed(3));
+      // un solo movimiento continuo (sin pararse): avanza de izquierda a derecha y, desde la mitad,
+      // se va haciendo un poco más pequeña mientras sube por la calle hacia la esquina.
+      const k = Math.min(1, t / 0.97);
+      const x = k * 0.92 + k * k * 0.08;                                              // velocidad casi constante
+      const q = Math.max(0, Math.min(1, (k - 0.3) / 0.7)), qs = q * q * (3 - 2 * q); // alejamiento suave
+      el.style.setProperty('--bx', `${lerp(vl - 15, vr + 14, x).toFixed(2)}%`);
+      el.style.setProperty('--by', `${lerp(17, 27, k).toFixed(2)}%`);
+      el.style.setProperty('--bs', lerp(1.05, 0.55, qs).toFixed(3));               // se achica moderadamente
       el.style.setProperty('--q', q.toFixed(3));
       el.style.setProperty('--p', t.toFixed(4));
     };
@@ -717,7 +717,7 @@ function useRideAuto(ref, ms = 4200) { // ms: lo que tarda la moto en cruzar y a
         if (!t0) t0 = now;
         const t = Math.min(1, (now - t0) / ms);
         place(t);
-        el.classList.toggle('is-end', t > 0.95); // la moto salió por la esquina: aparecen los puños en X
+        el.classList.toggle('is-end', t > 0.88); // la moto salió por la esquina: aparecen los puños en X
         if (t < 1) raf = requestAnimationFrame(step); else { raf = 0; lock(false); }
       };
       raf = requestAnimationFrame(step);
