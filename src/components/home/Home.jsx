@@ -153,21 +153,16 @@ const go = (id) => (e) => {
   scrollToChapter(id);
 };
 
-/* Menú de capítulos, arriba. Al bajar se esconde (queda el logo, el reloj, Dónde comprar y Ser distribuidor);
-   al subir, o arriba del todo, vuelve a aparecer. */
+/* Menú de capítulos, arriba. Solo se ve arriba del todo (en la portada); al bajar o subir por la página queda escondido
+   y en la barra quedan el logo, el reloj, Dónde comprar y Ser distribuidor. */
 function useHideOnScroll() {
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
-    let last = window.scrollY, raf = 0;
-    const check = () => {
-      raf = 0;
-      const y = window.scrollY, d = y - last;
-      if (Math.abs(d) < 8) return; // ignora movimientos muy pequeños
-      setHidden(d > 0 && y > 200);
-      last = y;
-    };
+    let raf = 0;
+    const check = () => { raf = 0; setHidden(window.scrollY > 200); };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
     window.addEventListener('scroll', onScroll, { passive: true });
+    check();
     return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
   }, []);
   return hidden;
