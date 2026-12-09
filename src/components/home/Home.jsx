@@ -665,11 +665,11 @@ function ProductsScene() {
 /* Avenida: puente entre Productos y la película. Una moto sin piloto cruza la avenida mientras bajas
    (ruedas, línea de la pista y edificios se mueven con --p). La frase y las tres palabras se prenden
    en orden. Cielo, ventanas, postes y faro cambian con la hora, igual que la portada. */
-// La moto cruza sola (~5 s, mueve --p de 0 a 1).
+// La moto cruza sola (~4 s, mueve --p de 0 a 1).
 // Bajando: al asomarse la escena, la página se centra sola en ella y se queda quieta hasta que la moto sale;
 // después se puede seguir bajando. Subiendo: la moto cruza sin detener la página.
 // Si sales de la escena y vuelves a entrar, se repite. Con "reducir movimiento" queda quieta y no se detiene nada.
-function useRideAuto(ref, ms = 5200) {
+function useRideAuto(ref, ms = 3800) { // ms: lo que tarda la moto en cruzar
   useEffect(() => {
     const el = ref.current;
     const scene = el && el.firstElementChild;
@@ -737,6 +737,7 @@ function RideScene() {
           {/* moto real (recortada) que entra por la izquierda y sale por la derecha */}
           <div className="ride__bike">
             <span className="ride__trail" />
+            <span className="ride__glow" /> {/* haz de luz fino que deja la moto */}
             <span className="ride__smoke" /><span className="ride__smoke" />
             <span className="ride__beam" />
             <span className="ride__shadow" />
@@ -747,8 +748,7 @@ function RideScene() {
             <span className="ride__hl" />
           </div>
           <span className="ride__streak" />
-          {/* al salir la moto deja una estela de luz y de ella se encienden los puños (dorado, rojo y verde) */}
-          <span className="ride__glow" />
+          {/* al salir la moto se encienden los puños (dorado, rojo y verde) */}
           {d.grips.map((g, i) => (
             <span className="ride__grip" key={g} style={{ '--i': i }}>
               <img src={g} alt="" loading="lazy" decoding="async" />
