@@ -163,6 +163,13 @@ ul { padding: 0; list-style: none; }
   clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
 .cookies button:hover { border-color: #fff; }
 .cookies .cookies__ok { background: var(--neon); color: var(--negro); border-color: var(--neon); }
+/* abierto desde "Configurar cookies": sale al instante, centrado abajo, y marca la opción elegida */
+.cookies.is-config { left: 50%; translate: -50% 0; animation: cookies-pop .35s cubic-bezier(.2, .8, .2, 1); border: 1px solid var(--neon); border-left-width: 4px; }
+@keyframes cookies-pop { from { opacity: 0; scale: .92; } }
+.cookies b { color: #fff; }
+.cookies button.is-on::before { content: "✓ "; } /* la opción que tiene ahora */
+.cookies .cookies__x { margin-left: auto; clip-path: none; border: 0; font-size: 20px; padding: 4px 10px; color: #aaa; }
+.cookies .cookies__x:hover { color: #fff; }
 
 /* ---------- Páginas legales: Privacidad y Cookies (LegalPage.jsx) ---------- */
 .legal { padding: calc(var(--header-h) + 50px) 0 90px; }
