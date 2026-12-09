@@ -43,6 +43,8 @@
   width: min(520px, 100% - 2 * var(--m) - 700px); display: flex; align-items: center; /* entre el logo y el tacómetro */
   mix-blend-mode: difference; transition: opacity .3s;
 }
+.chbar { transition: opacity .35s, translate .35s cubic-bezier(.2, .8, .2, 1); }
+.chbar.is-hidden { opacity: 0; translate: 0 -14px; pointer-events: none; } /* al bajar se esconde; al subir vuelve */
 .chbar ol { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; justify-content: space-between; }
 .chbar button {
   display: flex; align-items: baseline; gap: 8px; padding: 4px 0; border: 0; background: none; cursor: pointer; color: #fff;

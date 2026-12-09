@@ -153,10 +153,30 @@ const go = (id) => (e) => {
   scrollToChapter(id);
 };
 
-/* Menú de capítulos, arriba */
+/* Menú de capítulos, arriba. Al bajar se esconde (queda el logo, el reloj, Dónde comprar y Ser distribuidor);
+   al subir, o arriba del todo, vuelve a aparecer. */
+function useHideOnScroll() {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY, raf = 0;
+    const check = () => {
+      raf = 0;
+      const y = window.scrollY, d = y - last;
+      if (Math.abs(d) < 8) return; // ignora movimientos muy pequeños
+      setHidden(d > 0 && y > 200);
+      last = y;
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  }, []);
+  return hidden;
+}
+
 function ChapterBar({ active }) {
+  const hidden = useHideOnScroll();
   return (
-    <nav className="chbar" aria-label="Capítulos del inicio">
+    <nav className={`chbar${hidden ? ' is-hidden' : ''}`} aria-label="Capítulos del inicio">
       <ol>
         {CHAPTERS.map((c, i) => (
           <li key={c.label}>
