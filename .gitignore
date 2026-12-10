@@ -1,2 +1,5 @@
 node_modules
 dist
+# datos privados: no subir a git
+public/api/config.php
+.env

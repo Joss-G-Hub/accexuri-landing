@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { to } from '../lib/router.js';
 import { goContact } from '../lib/contact.js';
-import { DISTRIBUIDORES, PROVINCIAS, LIMITE_DIARIO } from '../data/distribuidores.js';
+import { PROVINCIAS, LIMITE_DIARIO } from '../data/distribuidores.js';
+import { useDistribuidores } from '../lib/distribuidoresApi.js';
 
 // Página "Dónde comprar" (#/donde-comprar): buscador de distribuidores oficiales.
 // 3 pasos (producto, provincia → ciudad, términos) y un límite de búsquedas por día.
-// Los resultados salen de src/data/distribuidores.js (después vendrán del panel del administrador).
+// Los resultados vienen de la API (public/api/distribuidores.php); si no responde, de src/data/distribuidores.js.
 
 const XPATH = 'M711.89 434H707.88L704.83 436.13L702.64 437.66L697.01 441.64H701.18ZM699.79 434L702.44 436.89L704.3 435.62L703.69 434.95H705.3L706.71 434ZM709.38 441.64L706.74 438.67L704.87 439.97L705.49 440.66H703.88L702.47 441.64Z';
 const DISTRIBUIDOR = {
@@ -36,6 +37,7 @@ export default function DealersPage() {
   const [ok, setOk] = useState(false);
   const [usadas, setUsadas] = useState(leerUsadas);
   const [res, setRes] = useState(null); // { ciudad, producto, lista }
+  const distribuidores = useDistribuidores();
 
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
@@ -47,7 +49,7 @@ export default function DealersPage() {
     if (!listo) return;
     const n = usadas + 1;
     setUsadas(n); guardarUsadas(n);
-    setRes({ ciudad: city, producto: prod.trim(), lista: DISTRIBUIDORES.filter((d) => d.activo && d.ciudad === city) });
+    setRes({ ciudad: city, producto: prod.trim(), lista: distribuidores.filter((d) => d.activo && d.ciudad === city) });
   };
 
   return (

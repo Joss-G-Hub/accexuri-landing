@@ -1,4 +1,4 @@
-import { DISTRIBUIDORES, COORDS } from '../../data/distribuidores.js';
+import { COORDS } from '../../data/distribuidores.js';
 
 // Mapa del Ecuador continental (contorno simplificado) con un punto neón por cada ciudad
 // que tiene distribuidores activos. El número junto a la ciudad es cuántos hay.
@@ -14,15 +14,15 @@ const LABEL = { 'Santo Domingo': 'left', Durán: 'below', Quevedo: 'below', Mila
 const P = ([lon, lat]) => [Math.round((lon + 81.2) * 100), Math.round((1.7 - lat) * 100)];
 const PATH = `M${OUTLINE.map((c) => P(c).join(' ')).join(' L')}Z`;
 
-// cuántos distribuidores activos hay en cada ciudad
-export function porCiudad() {
+// cuántos distribuidores activos hay en cada ciudad (la lista viene de la API: useDistribuidores)
+export function porCiudad(lista) {
   const m = new Map();
-  DISTRIBUIDORES.filter((d) => d.activo).forEach((d) => m.set(d.ciudad, (m.get(d.ciudad) || 0) + 1));
+  lista.filter((d) => d.activo).forEach((d) => m.set(d.ciudad, (m.get(d.ciudad) || 0) + 1));
   return m;
 }
 
-export default function EcuadorMap() {
-  const cities = [...porCiudad()].filter(([c]) => COORDS[c]);
+export default function EcuadorMap({ lista }) {
+  const cities = [...porCiudad(lista)].filter(([c]) => COORDS[c]);
   return (
     <svg className="ecmap" viewBox="0 0 640 680" role="img" aria-label="Mapa del Ecuador con las ciudades que tienen distribuidores Accexuri">
       <defs>

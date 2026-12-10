@@ -1,0 +1,18 @@
+# Seguridad de la carpeta api/ (Apache: Laragon y la mayoría de hostings con cPanel).
+
+# No mostrar la lista de archivos de la carpeta.
+Options -Indexes
+
+# Bloquear archivos internos: config.php, config.example.php y todo lo que empiece con "_".
+<FilesMatch "^(_|config)">
+  Require all denied
+</FilesMatch>
+
+# Cabeceras de seguridad.
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "no-referrer"
+  Header always set Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+  Header always unset X-Powered-By
+</IfModule>

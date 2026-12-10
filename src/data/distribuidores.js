@@ -1,7 +1,7 @@
 // Distribuidores oficiales.
 // ⚠ DATOS DE EJEMPLO: reemplazar con la lista real de Xuri.
-// Más adelante esta lista vendrá del panel del administrador (api/ + base de datos);
-// mientras tanto la escena del mapa y la página "Dónde comprar" leen este archivo.
+// La lista real viene de la base de datos (public/api/distribuidores.php, se maneja desde el panel).
+// Esta lista solo se usa si la API no responde (sin base, sin PHP o en la vista previa).
 //
 // Cada distribuidor:
 //   nombre, provincia, ciudad, direccion, telefono (con código de país, sin espacios para WhatsApp),
