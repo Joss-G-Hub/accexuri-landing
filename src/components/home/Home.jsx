@@ -789,7 +789,12 @@ function RideScene() {
           <span className="ride__zoom" /> {/* líneas de velocidad hacia la esquina mientras la moto se aleja */}
           <span className="ride__dim" /> {/* al final el fondo se oscurece y los puños quedan de protagonistas */}
           <span className="ride__flash" />
-          {/* al salir la moto: el dorado y el rojo se cruzan en X grande y el verde cae debajo */}
+        </div>
+        <span className="ride__rain" aria-hidden="true" />
+        <span className="ride__vig" aria-hidden="true" />
+        {/* al salir la moto: el dorado y el rojo se cruzan en X grande y el verde cae debajo.
+            Van en su propia capa, entre el título y las palabras de abajo: nunca tocan el texto */}
+        <div className="ride__grips" aria-hidden="true">
           {d.grips.map((g, i) => (
             <span className={`ride__grip ride__grip--${i + 1}`} key={g}>
               <img src={g} alt="" loading="lazy" decoding="async" />
@@ -797,8 +802,6 @@ function RideScene() {
             </span>
           ))}
         </div>
-        <span className="ride__rain" aria-hidden="true" />
-        <span className="ride__vig" aria-hidden="true" />
         <h3 className="ride__title">
           <span className="ride__t1">{d.title[0]}</span>
           <em className="ride__t2">{d.title[1]}</em>
