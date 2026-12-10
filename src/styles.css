@@ -167,9 +167,28 @@ ul { padding: 0; list-style: none; }
 .cookies.is-config { left: 50%; translate: -50% 0; animation: cookies-pop .35s cubic-bezier(.2, .8, .2, 1); border: 1px solid var(--neon); border-left-width: 4px; }
 @keyframes cookies-pop { from { opacity: 0; scale: .92; } }
 .cookies b { color: #fff; }
-.cookies button.is-on::before { content: "✓ "; } /* la opción que tiene ahora */
-.cookies .cookies__x { margin-left: auto; clip-path: none; border: 0; font-size: 20px; padding: 4px 10px; color: #aaa; }
+.cookies .cookies__x { clip-path: none; border: 0; font-size: 22px; line-height: 1; padding: 2px 8px; color: #aaa; }
 .cookies .cookies__x:hover { color: #fff; }
+.cookies__bt { flex-wrap: wrap; }
+.cookies .cookies__more { border: 0; padding-inline: 4px; color: var(--neon); text-decoration: underline; text-underline-offset: 4px; clip-path: none; }
+/* Personalizar: cada tipo de cookie con su interruptor */
+.cookies.is-config { width: min(460px, calc(100vw - 40px)); }
+.cookies__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cookies__list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.cookies__list li { padding: 12px 14px; background: #121417; border: 1px solid #23262a; }
+.cookies__list li > p { margin-top: 6px; font-size: 12.5px; }
+.cookies__sw { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.cookies__sw > span { flex: 1; display: flex; align-items: baseline; gap: 10px; }
+.cookies__sw b { font-size: 14px; }
+.cookies__sw small { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--neon); }
+.cookies__sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.cookies__sw i { position: relative; flex: none; width: 42px; height: 24px; border-radius: 12px; background: #2b2f35; transition: background .2s; }
+.cookies__sw i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #8a8d90; transition: translate .2s, background .2s; }
+.cookies__sw input:checked + i { background: var(--neon); }
+.cookies__sw input:checked + i::after { translate: 18px 0; background: var(--negro); }
+.cookies__sw input:focus-visible + i { outline: 3px solid var(--neon); outline-offset: 3px; }
+.cookies__sw.is-fija { cursor: default; }
+.cookies__sw.is-fija i { opacity: .6; }
 
 /* ---------- Páginas legales: Privacidad y Cookies (LegalPage.jsx) ---------- */
 .legal { padding: calc(var(--header-h) + 50px) 0 90px; }

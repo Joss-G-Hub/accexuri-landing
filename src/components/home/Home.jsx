@@ -24,7 +24,7 @@ import './home.css';
     03 Líneas      → aro de magnesio y cigüeñal reales que giran y toman el color de la línea
     04 Productos   → vitrina 3D giratoria de repuestos Xuri + película horizontal con fotos
     05 Rider       → titular relleno de foto + franja diagonal de equipamiento
-    06 Comunidad   → fondo neón, eventos del grupo (bloque de blog)
+    06 Comunidad   → fondo neón con la crew: las personas de la marca
     07 Distribuidores → mapa de Ecuador con luces en las ciudades + lista de distribuidores
     08 Contacto    → letrero de la X en 3D que se enciende + formulario
   Al final, las luces de la calle vuelven y forman el logo de Accexuri (cierre).
@@ -338,12 +338,12 @@ function Street() {
           <img className="bn__model" src={d.banner.modelo} alt="" loading="eager" fetchPriority="high" decoding="async" />
           {/* rayas de velocidad: aparecen a los lados cuando el mouse se mueve rápido */}
           <span className="bn__speed" />
-          {/* puños cruzados en X (dorado y rojo) y el verde debajo */}
-          <div className="bn__cross">
-            <img className="bn__pu bn__pu--1" src={d.banner.punos[0]} alt="" decoding="async" />
-            <img className="bn__pu bn__pu--2" src={d.banner.punos[1]} alt="" decoding="async" />
-            <img className="bn__pu bn__pu--3" src={d.banner.punos[2]} alt="" decoding="async" />
-          </div>
+          {/* puños flotando por separado: dorado en el hueco entre el título y la modelo, rojo y verde a la derecha */}
+          {d.banner.punos.map((src, i) => (
+            <span className={`bn__pu bn__pu--${i + 1}`} key={src}>
+              <img src={src} alt="" decoding="async" />
+            </span>
+          ))}
           <span className="xh__rec"><b /> Grabando · La calle · {hhmm}</span>
         </div>
         <div className="ch-street__copy">
@@ -930,32 +930,27 @@ function RiderDay() {
   );
 }
 
-// Si la foto de un evento no carga, la tarjeta se muestra como afiche (sin ícono de imagen rota).
-const noImg = (img) => {
-  const card = img.parentElement;
-  card.classList.add('ev--noimg');
-  card.style.setProperty('--x-logo', `url(${new URL('marca/isotipo-x.svg', document.baseURI).href})`);
-};
-
 /* Comunidad */
 function Community() {
   const d = HOME.community;
-  const [first, ...rest] = d.events;
+  // las personas entran una por una cuando la sección aparece en pantalla
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
     <section className="ch ch-community" data-progress data-chapter={d.label}>
       <div className="ch-community__head">
         <StickerTitle text={d.title} className="ch-h" />
       </div>
-      <div className="ch-community__grid">
-        <a className="ev ev--big" href={first.href} target="_blank" rel="noopener noreferrer">
-          <Photo p={first.photo} onMissing={noImg} />
-          <span className="ev__meta"><b>{first.title}</b><small>{first.place} · Ver nota ↗</small></span>
-        </a>
-        {rest.map((e, i) => (
-          <a className="ev" key={e.href} href={e.href} target="_blank" rel="noopener noreferrer">
-            <Photo p={e.photo} onMissing={noImg} />
-            <span className="ev__meta"><b>{e.title}</b><small>{e.place} · Ver nota ↗</small></span>
-          </a>
+      <div className="crew" ref={ref}>
+        {d.personas.map((src, i) => (
+          <figure className="crew__p" key={src} style={{ '--i': i }}>
+            <img src={src} alt="Comunidad Accexuri con la ropa y los accesorios de la marca" loading="lazy" decoding="async" />
+          </figure>
         ))}
       </div>
     </section>
@@ -1068,12 +1063,11 @@ export default function Home({ target }) {
       <ProductsScene />
       <RideScene />
       <Film />
-      <Gate c={HOME.rider} n={4} />
       <RiderDay />
-      <Gate c={HOME.community} n={5} />
+      <Gate c={HOME.community} n={4} />
       <Community />
       <DealersScene />
-      <Gate c={HOME.contact} n={6} />
+      <Gate c={HOME.contact} n={5} />
       <ContactScene />
       <Finale />
       <div className="grain" aria-hidden="true" />

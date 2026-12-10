@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { to } from '../lib/router.js';
+import { to, irArriba } from '../lib/router.js';
 import { goContact } from '../lib/contact.js';
 
 // Barra superior mínima: solo el logo y un acceso a Contacto.
@@ -21,7 +21,7 @@ export default function Header() {
   return (
     <header className={`header${scrolled ? ' header--scrolled' : ''}`}>
       <div className="header__inner">
-        <a href={to('inicio')} className="header__brand" aria-label="Accexuri, ir al inicio">
+        <a href={to('inicio')} className="header__brand" aria-label="Accexuri, ir al inicio" onClick={irArriba}>
           <img src="marca/logo-accexuri-negativo.svg" alt="" width="150" height="17" />
         </a>
         {/* página con el buscador de distribuidores */}

@@ -27,7 +27,7 @@ export default function App() {
   const target = useRoute(PAGE_IDS);
   const view = SCENES.includes(target) ? 'inicio' : target;
   // "route" es la pantalla que se ve; cambia cuando la cortina tapa la pantalla.
-  const [route, phase] = usePageTransition(view);
+  const [route, phase] = usePageTransition(view, target === 'inicio');
   useMotion(route);
 
   useEffect(() => {

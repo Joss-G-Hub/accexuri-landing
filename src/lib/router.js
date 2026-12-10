@@ -12,6 +12,15 @@ const read = () => {
 
 export const to = (id) => (id === 'inicio' ? '#/' : `#/${id}`);
 
+// Regreso al inicio: al salir del inicio se guarda dónde estaba la persona, y "Volver al inicio"
+// (o el botón Atrás del navegador) la devuelve a ese punto. El logo y "Ir al inicio" de la 404 van arriba.
+const KEY_POS = 'accexuri-posicion';
+export const guardarPosicion = () => { try { sessionStorage.setItem(KEY_POS, String(Math.round(window.scrollY))); } catch { /* sin almacenamiento */ } };
+export const irArriba = () => { try { sessionStorage.removeItem(KEY_POS); } catch { /* sin almacenamiento */ } };
+export const tomarPosicion = () => {
+  try { const v = sessionStorage.getItem(KEY_POS); sessionStorage.removeItem(KEY_POS); return v === null ? null : Number(v); } catch { return null; }
+};
+
 export function useRoute(pages) {
   // Dirección vacía → Inicio. Dirección que no existe → página 404.
   const valid = (r) => (!r ? 'inicio' : pages.includes(r) ? r : '404');

@@ -32,9 +32,6 @@ export const PHOTOS = {
   kitManija: 'https://xurisa.com/wp-content/uploads/2025/08/1704894594450502.jpg',
   cdi: 'https://xurisa.com/wp-content/uploads/2025/08/17515615406245316.jpg',
   amortiguador: 'https://xurisa.com/wp-content/uploads/2025/08/17487075751516900.jpg',
-  eventoCopa: 'https://huicheng-global.com/wp-content/uploads/2025/04/479158338_639042941970598_1595961188341604722_n.jpg',
-  eventoSkull: 'https://huicheng-global.com/wp-content/uploads/2025/04/475992137_631047369436822_7501765668414887416_n-1024x1024.jpg',
-  eventoMotocross: 'https://huicheng-global.com/wp-content/uploads/2025/04/BANNER_WEB_0001__DSC6030-1024x682.jpg',
 };
 
 // Nombre del archivo dentro de public/img/xuri/

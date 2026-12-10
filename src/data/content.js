@@ -248,10 +248,11 @@ export const HOME = {
   community: {
     id: 'comunidad', label: 'Comunidad', fx: 'scatter', sky: '#DDDE00',
     title: 'La calle también es comunidad.',
-    events: [
-      { title: 'Copa Nacional de Velocidad 2024', place: 'Ecuador', href: 'https://huicheng-global.com/2025/04/24/copa-nacional-ecuador-2024/', photo: photo('eventoCopa') },
-      { title: 'Rodada con Skull Riders MG', place: 'La Troncal', href: 'https://huicheng-global.com/2025/04/24/skull-riders-mg-la-troncal-ecuador/', photo: photo('eventoSkull') },
-      { title: 'Campeonato de Motocross', place: 'La Troncal', href: 'https://huicheng-global.com/2025/04/03/campeonato-motocross-latroncal/', photo: photo('eventoMotocross') },
+    // La crew: una foto por persona (recortadas, sin fondo). Para agregar a alguien: pon su foto en public/img/comunidad/.
+    personas: [
+      'img/comunidad/persona-1.webp',
+      'img/comunidad/persona-4.webp',
+      'img/comunidad/persona-3.webp',
     ],
   },
   // Distribuidores: mapa del Ecuador con los puntos de venta; el botón abre la página "Dónde comprar".

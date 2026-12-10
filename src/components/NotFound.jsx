@@ -1,5 +1,5 @@
 import { NOT_FOUND } from '../data/content.js';
-import { to } from '../lib/router.js';
+import { to, irArriba } from '../lib/router.js';
 
 // Página 404: aparece si alguien escribe una dirección que no existe (por ejemplo #/precios).
 export default function NotFound() {
@@ -12,7 +12,7 @@ export default function NotFound() {
         <h1 className="nf__title words">{NOT_FOUND.title}</h1>
         <p className="nf__text">{NOT_FOUND.text}</p>
         <div className="nf__actions">
-          <a className="btn btn--neon btn--lg" href={to('inicio')}>Ir al inicio</a>
+          <a className="btn btn--neon btn--lg" href={to('inicio')} onClick={irArriba}>Ir al inicio</a>
           <a className="btn btn--ghost btn--lg" href={to('productos')}>Ver productos</a>
         </div>
       </div>
