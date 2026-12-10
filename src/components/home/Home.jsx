@@ -722,6 +722,15 @@ function useRideAuto(ref, ms = 4200) { // ms: lo que tarda la moto en cruzar y a
       };
       raf = requestAnimationFrame(step);
     };
+    // Solo se detiene la página cuando la PERSONA va bajando (rueda, dedo, teclas o barra).
+    // Si la página baja sola por un botón ("Quiero ser distribuidor", menú…), la moto no la detiene.
+    let lastInput = 0;
+    const mark = () => { lastInput = performance.now(); };
+    const markBar = (e) => { if (e.target === document.documentElement) mark(); }; // arrastrar la barra de desplazamiento
+    const INPUT = ['wheel', 'touchmove', 'keydown'];
+    INPUT.forEach((n) => window.addEventListener(n, mark, { passive: true }));
+    window.addEventListener('pointerdown', markBar, { passive: true });
+    const userScrolling = () => performance.now() - lastInput < 1000;
     const onScroll = () => {
       const y = window.scrollY, down = y > lastY;
       lastY = y;
@@ -730,7 +739,7 @@ function useRideAuto(ref, ms = 4200) { // ms: lo que tarda la moto en cruzar y a
       const b = scene.getBoundingClientRect(), r = { top: b.top + fade, bottom: b.bottom - fade };
       if (r.bottom < 0 || r.top > vh) { if (played && !raf) { played = false; place(0); el.classList.remove('is-end'); } return; } // salió: se puede repetir
       if (played) return;
-      if (down && r.top < vh * 0.6 && r.top > 0) { // bajando: centrar la escena y detener la página mientras pasa la moto
+      if (down && userScrolling() && r.top < vh * 0.6 && r.top > 0) { // bajando: centrar la escena y detener la página mientras pasa la moto
         played = true;
         target = Math.round(y + r.top);
         lock(true);
@@ -743,7 +752,11 @@ function useRideAuto(ref, ms = 4200) { // ms: lo que tarda la moto en cruzar y a
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
-    return () => { window.removeEventListener('scroll', onScroll); lock(false); clearTimeout(wait); cancelAnimationFrame(raf); };
+    return () => {
+      window.removeEventListener('scroll', onScroll); lock(false); clearTimeout(wait); cancelAnimationFrame(raf);
+      INPUT.forEach((n) => window.removeEventListener(n, mark));
+      window.removeEventListener('pointerdown', markBar);
+    };
   }, [ref, ms]);
 }
 
